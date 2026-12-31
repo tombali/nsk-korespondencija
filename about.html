@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O podacima · Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css"></head><body>
+<header>
+  <a id="back" class="button" href="index.html">← Baza korespondencije u NSK</a>
+  <div class="seg lang" role="group"><button id="l-hr" lang="hr" aria-label="Hrvatski">HR</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
+</header>
+<article lang="hr">
+  <h2>O podacima</h2>
+  <p>Podaci potječu s kataložnih kartica „Korespondencija” Nacionalne i sveučilišne knjižnice u Zagrebu (stari.nsk.hr). Svaki zapis vodi na izvornu karticu, koja je jedini mjerodavan izvor.</p>
+  <p>Ovo nije službena stranica knjižnice.</p>
+  <p>Sve 17.073 kartice pročitao je program Tesseract. Nejasne kartice pročitao je i Claude Opus 5.5, a više od 700 kartica provjereno je i ručno.</p>
+  <p>Imena su svedena na osnovni oblik: „Vatroslavu Jagiću” i „Vatroslava Jagića” ista su osoba.</p>
+  <p>Nekim osobama ime nije navedeno na kartici, nego je dopunjeno ili ispravljeno prema literaturi i drugim izvorima. Takva su imena zaključena, a ne pročitana s kartice.</p>
+  <p>U ručnoj provjeri 100 nasumičnih dovršenih kartica 97 ih je bilo potpuno ispravno. Podaci su nakon toga još ispravljani.</p>
+  <p>Veze kod kojih nije sigurno o kojoj je osobi riječ iscrtkane su, a mogu se isključiti u legendi. Osobe s oznakom „samo prezime” na kartici nemaju ime, ali nitko drugi u katalogu nema to prezime. Oznaka [?] stoji uz nesiguran broj, godinu ili signaturu, a nesigurni brojevi ne ulaze u zbrojeve.</p>
+  <p>Ista prepiska može biti zapisana na karticama obiju osoba. Prikazane su obje, ali se u zbroju računa samo jednom.</p>
+  <p>Provjerite karticu prije navođenja podataka.</p>
+  <p class="small soft">Podaci od <span class="built"></span> · d3-force (ISC)</p>
+</article>
+<article lang="en">
+  <h2>About the data</h2>
+  <p>The data comes from the "Korespondencija" catalogue cards of the National and University Library in Zagreb (stari.nsk.hr). Every record links to its original card, which is the only authoritative source.</p>
+  <p>This is not an official site of the library.</p>
+  <p>All 17,073 cards were read by the program Tesseract. Unclear cards were also read by Claude Opus 5.5, and more than 700 cards were also checked by hand.</p>
+  <p>Names were brought to their basic form: "Vatroslavu Jagiću" and "Vatroslava Jagića" are the same person.</p>
+  <p>For some people the name is not given on the card, but was completed or corrected from books and other sources. Such names are inferred, not read from the card.</p>
+  <p>In a check by hand of 100 random finished cards, 97 were fully right. The data has been corrected further since then.</p>
+  <p>Connections where it is not certain which person is meant are dashed, and can be switched off in the legend. People marked "surname only" have no given name on the card, but nobody else in the catalogue has that surname. [?] marks an uncertain number, year or shelfmark; uncertain numbers are left out of totals.</p>
+  <p>The same correspondence can be recorded on the cards of both people. Both are shown, but the total counts them once.</p>
+  <p>Check the card before citing anything.</p>
+  <p class="small soft">Data of <span class="built"></span> · d3-force (ISC)</p>
+</article>
+<script>
+// without JavaScript both languages are shown
+const $=s=>document.querySelector(s);
+function language(l){document.documentElement.lang=l;for(const a of document.querySelectorAll('article'))a.hidden=a.lang!==l;
+ for(const x of['hr','en']){$('#l-'+x).classList.toggle('on',x===l);$('#l-'+x).setAttribute('aria-pressed',String(x===l))}
+ $('#back').textContent=l==='en'?'← Database of Correspondence at the NSK':'← Baza korespondencije u NSK';$('#back').href='index.html#l='+l;
+ document.title=$(`article[lang=${l}] h2`).textContent+(l==='en'?' · Database of Correspondence at the NSK':' · Baza korespondencije u NSK');history.replaceState(null,'','#l='+l)}
+$('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
+const asked=new URLSearchParams(location.hash.slice(1)).get('l');
+language(asked==='en'?'en':'hr');
+</script>
+<script src="data.js" defer onload="for(const x of document.querySelectorAll('.built'))x.textContent=KORESPONDENCIJA.built"></script>
+</body></html>
