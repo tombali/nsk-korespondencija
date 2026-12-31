@@ -12,7 +12,7 @@ const MANY=400;   // above this, people with one connection are set in rings aro
 // ---------------------------------------------------------------- texts
 const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',about:'O podacima',fit:'Poništi zumiranje',
  legend:'Legenda i filtri',least:'Osobe prema broju veza',leastAll:'sve',leastOver:n=>`više od ${n}`,type0:'Osoba',type1:'Uredništvo',type2:'Ustanova ili skupina',type3:'Nerazvrstano',unsure:'Uključi nesigurne veze',lines:'Prikaži linije',arrow:'Strelica ide od pošiljatelja prema primatelju. U gustom grafu strelice i crtkane linije vide se tek izbliza ili kad pokažete na nekoga. Veći krug znači više veza.',
- search:'Traži osobu ili ustanovu',none:'Nema rezultata',contacts:'veza',sent:'poslano',received:'primljeno',letters:'pisama',info:'O ovom prikazu',drawer:'Smanji ili proširi',zoomin:'Povećaj',zoomout:'Umanji',canvas:'Graf dopisivanja. Isti podaci dostupni su u prikazu Popis.',
+ search:'Traži osobu ili ustanovu',none:'Nema rezultata',contacts:'veza',sent:'poslano',received:'primljeno',letters:'pisama',info:'O ovom prikazu',drawer:'Smanji ili proširi',pages:'Stranice popisa',page:'Stranica',prev:'Prethodna',next:'Sljedeća',range:(a,b,n)=>`${a}–${b} od ${n}`,zoomin:'Povećaj',zoomout:'Umanji',canvas:'Graf dopisivanja. Isti podaci dostupni su u prikazu Popis.',
  overview:n=>`Sve osobe i ustanove s poznatim dopisnikom (${n}). Približite prikaz za više imena ili odaberite nekoga za sve njegove veze.`,over:(k,n)=>`Osobe i ustanove s više od ${k} ${k===1?"veze":"veza"} (${n}). Odaberite nekoga za njegove veze.`,alone:n=>` Bez poveznice: ${n}, jer njihovi dopisnici imaju premalo veza da bi bili prikazani.`,far:n=>` Iz daljine se vide samo veze s najmanje ${n} pisama, a ostale kad približite prikaz ili ${TOUCH?'odaberete nekoga':'pokazivačem prijeđete preko nekoga'}.`,
  focus:(n,c)=>`${n}: sve veze (${c}).`,part:(n,c,all)=>`${n}: ${c} od ${all} veza.`,off:x=>` Isključeno u legendi: ${x}.`,offUnsure:'nesigurne veze',allOn:'Uključi sve',hiddenType:n=>`${n} zapisa je skriveno jer su neke vrste isključene u legendi.`,
  back:'Natrag na pregled',
@@ -21,14 +21,14 @@ const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',about:
  undated:'bez datuma',noCount:'broj nečitljiv',sig:'sign.',bare:'samo prezime',bareNote:'Na kartici je samo prezime, bez imena. Nitko drugi u katalogu nema to prezime.',unsureNote:'nesigurno ime',both:'Ista prepiska može biti zapisana na karticama obiju osoba. Prikazane su obje, ali se u zbroju računa samo jednom.'},
 en:{title:'Database of Correspondence at the NSK',graph:'Graph',list:'List',about:'About the data',fit:'Reset zoom',
  legend:'Legend and filters',least:'People by number of connections',leastAll:'all',leastOver:n=>`more than ${n}`,type0:'Person',type1:'Editorial board',type2:'Institution or group',type3:'Unclassified',unsure:'Include uncertain connections',lines:'Show lines',arrow:'Arrows run from sender to recipient. In a dense graph, arrows and dashes appear only up close or when you point at someone. A larger circle means more connections.',
- search:'Find a person or institution',none:'No results',contacts:'connections',sent:'sent',received:'received',letters:'letters',info:'About this view',drawer:'Shrink or expand',zoomin:'Zoom in',zoomout:'Zoom out',canvas:'Graph of the correspondence. The same data is available in the List view.',
+ search:'Find a person or institution',none:'No results',contacts:'connections',sent:'sent',received:'received',letters:'letters',info:'About this view',drawer:'Shrink or expand',pages:'Pages of the list',page:'Page',prev:'Previous',next:'Next',range:(a,b,n)=>`${a}–${b} of ${n}`,zoomin:'Zoom in',zoomout:'Zoom out',canvas:'Graph of the correspondence. The same data is available in the List view.',
  overview:n=>`All people and institutions with a known correspondent (${n}). Zoom in for more names, or choose one to see all their connections.`,over:(k,n)=>`People and institutions with more than ${k} ${k===1?"connection":"connections"} (${n}). Choose one to see their connections.`,alone:n=>` Without a link: ${n}, because their correspondents have too few connections to be shown.`,far:n=>` From afar, only connections of ${n} or more letters are drawn; the others appear when you zoom in or ${TOUCH?'choose someone':'point at someone'}.`,
  focus:(n,c)=>`${n}: all connections (${c}).`,part:(n,c,all)=>`${n}: ${c} of ${all} connections.`,off:x=>` Switched off in the legend: ${x}.`,offUnsure:'uncertain connections',allOn:'Switch all on',hiddenType:n=>`${n} records are hidden because some types are switched off in the legend.`,
  back:'Back to overview',
  card:'Open card',cardTitle:'Opens the card on the library site',sort:'Sort',byCount:'by letters',byYear:'by year',byName:'by name',more:n=>`Show ${n} more`,entries:'Records on the cards',other:'Unknown correspondents and summary lines',spell:'As written on the cards',
  unknown:'Unknown or various correspondents',summaryLine:'Summary line',unread:'Unreadable',hiddenHere:n=>`${n} uncertain records are hidden.`,showThem:'Show them',noEntries:'No records with the current filters.',years:'Years',nm:'Name',kind:'Type',namesake:'More than one person in the catalogue has this name.',
  undated:'undated',noCount:'number unreadable',sig:'shelfmark',bare:'surname only',bareNote:'The card gives only the surname, without a given name. Nobody else in the catalogue has it.',unsureNote:'uncertain name',both:'The same correspondence can be recorded on the cards of both people. Both are shown, but the total counts them once.'}};
-const S={lang:'hr',view:'graph',mode:'overview',focus:-1,types:[1,1,1,1],unsure:true,lines:true,least:0,before:0,sort:'count',shown:80,tsort:'deg',tshown:200};
+const S={lang:'hr',view:'graph',mode:'overview',focus:-1,types:[1,1,1,1],unsure:true,lines:true,least:0,before:0,sort:'count',shown:80,tsort:'deg',tshown:200,page:0};
 const t=k=>T[S.lang][k],num=n=>n.toLocaleString(S.lang==='hr'?'hr-HR':'en-GB');
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/ł/g,'l');
 const el=(tag,a={},...k)=>{const e=document.createElement(tag);for(const[n,v]of Object.entries(a))n.startsWith('on')||n in e?e[n]=v:e.setAttribute(n,v);e.append(...k.filter(x=>x!==null&&x!==undefined));return e};
@@ -182,14 +182,24 @@ function panel(){const P=$('#panel');P.replaceChildren();
  if(real.length)P.append(el('p',{className:'small soft',textContent:t('both')}))}
 
 // ---------------------------------------------------------------- list view
+// pages on a wide screen; a phone has "show more" instead, as scrolling is easier there than small buttons
+const PAGE=100;
+function pager(total){const last=Math.ceil(total/PAGE)-1,p=S.page,nums=[...new Set([0,p-2,p-1,p,p+1,p+2,last])].filter(n=>n>=0&&n<=last);
+ const to=n=>()=>{S.page=n;table();$('#table').scrollTop=0;$('#table .pages .on').focus({preventScroll:true})};
+ return el('nav',{className:'pages',ariaLabel:t('pages')},el('button',{type:'button',disabled:p===0,textContent:'← '+t('prev'),onclick:to(p-1)}),
+  ...nums.flatMap((n,i)=>[i&&n-nums[i-1]>1?el('span',{className:'soft',textContent:'…'}):null,el('button',{type:'button',className:n===p?'on':'',ariaCurrent:n===p?'page':null,ariaLabel:`${t('page')} ${n+1}`,textContent:num(n+1),onclick:to(n)})]).filter(Boolean),
+  el('button',{type:'button',disabled:p===last,textContent:t('next')+' →',onclick:to(p+1)}),
+  el('span',{className:'soft small range',textContent:t('range')(num(p*PAGE+1),num(Math.min(total,(p+1)*PAGE)),num(total))}))}
 function table(){const box=$('#table');const rows=[...deg.keys()].filter(i=>deg[i]).map(i=>({i,deg:deg[i],sent:0,got:0,a:9999,b:0})),by=new Map(rows.map(r=>[r.i,r]));
  for(const p of pairs.values()){by.get(p.a).sent+=p.n;by.get(p.b).got+=p.n;for(const x of p.list){const e=D.entries[x];if(e[Y1]&&!(e[FLAGS]&F.date))for(const j of[p.a,p.b]){const r=by.get(j);r.a=Math.min(r.a,e[Y1]);r.b=Math.max(r.b,e[Y2]||e[Y1])}}}
+ S.page=Math.max(0,Math.min(S.page,Math.ceil(rows.length/PAGE)-1));
  const k=S.tsort;rows.sort((x,y)=>k==='name'?D.people[x.i][NAME].localeCompare(D.people[y.i][NAME],'hr'):k==='a'?x.a-y.a:y[k]-x[k]||x.i-y.i);
- const th=(key,label,cls='')=>el('th',{className:cls,ariaSort:S.tsort===key?(key==='name'||key==='a'?'ascending':'descending'):'none'},key?el('button',{textContent:label+(S.tsort===key?' ↓':''),onclick:()=>{S.tsort=key;table()}}):label);
+ const th=(key,label,cls='')=>el('th',{className:cls,ariaSort:S.tsort===key?(key==='name'||key==='a'?'ascending':'descending'):'none'},key?el('button',{textContent:label+(S.tsort===key?' ↓':''),onclick:()=>{S.tsort=key;S.page=0;table()}}):label);
  box.replaceChildren(el('table',{},el('thead',{},el('tr',{},th('name',t('nm')),th('',t('kind'),'hide'),th('deg',t('contacts'),'n'),th('sent',t('sent'),'n'),th('got',t('received'),'n'),th('a',t('years'),'hide'))),
-  el('tbody',{},...rows.slice(0,S.tshown).map(r=>el('tr',{},el('td',{},el('button',{onclick:()=>go(r.i)},listed(r.i),tag(r.i))),el('td',{className:'soft hide',textContent:t('type'+D.people[r.i][TYPE])}),...[r.deg,r.sent,r.got].map(n=>el('td',{className:'n',textContent:num(n)})),el('td',{className:'soft hide',textContent:r.b?r.a===r.b?r.a:`${r.a}–${r.b}`:''}))))));
+  el('tbody',{},...(PHONE.matches?rows.slice(0,S.tshown):rows.slice(S.page*PAGE,(S.page+1)*PAGE)).map(r=>el('tr',{},el('td',{},el('button',{onclick:()=>go(r.i)},listed(r.i),tag(r.i))),el('td',{className:'soft hide',textContent:t('type'+D.people[r.i][TYPE])}),...[r.deg,r.sent,r.got].map(n=>el('td',{className:'n',textContent:num(n)})),el('td',{className:'soft hide',textContent:r.b?r.a===r.b?r.a:`${r.a}–${r.b}`:''}))))));
  if(left())box.prepend(el('p',{className:'small note'},left().trim()+' ',el('button',{style:'padding:2px 8px',textContent:t('allOn'),onclick:()=>switchOn(true)})));
- if(rows.length>S.tshown)box.append(el('div',{className:'row'},el('button',{textContent:t('more')(num(Math.min(500,rows.length-S.tshown))),onclick:()=>{S.tshown+=500;table()}})))}
+ if(!PHONE.matches){if(rows.length>PAGE)box.append(pager(rows.length))}
+ else if(rows.length>S.tshown)box.append(el('div',{className:'row'},el('button',{textContent:t('more')(num(Math.min(500,rows.length-S.tshown))),onclick:()=>{S.tshown+=500;table()}})))}
 
 // ---------------------------------------------------------------- search
 let hits=[],sel=0;const Q=$('#q'),H=$('#hits');
@@ -201,19 +211,20 @@ Q.oninput=find;Q.onblur=()=>{H.hidden=true};Q.onfocus=()=>{if(Q.value)find()};
 Q.onkeydown=e=>{if(e.key==='Enter'&&hits.length){take(hits[sel]);e.preventDefault()}else if(e.key==='Escape')H.hidden=true;else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%(hits.length||1);[...H.children].forEach((c,n)=>c.setAttribute('aria-selected',String(n===sel)));Q.setAttribute('aria-activedescendant','h'+sel)}};
 
 // ---------------------------------------------------------------- navigation
-const write=()=>{const h=new URLSearchParams();if(S.focus>=0)h.set('p',D.people[S.focus][KEY]);h.set('l',S.lang);const s='#'+h;if(location.hash!==s)history.pushState(null,'',s)};
+const write=()=>{const h=new URLSearchParams();if(S.view==='list')h.set('v','popis');if(S.focus>=0)h.set('p',D.people[S.focus][KEY]);h.set('l',S.lang);const s='#'+h;if(location.hash!==s)history.pushState(null,'',s)};
 // a person is opened with all connections, so the slider goes to "all"; the overview gets its own step back
 const slider=k=>{S.least=k;$('#least').value=STEPS.indexOf(k)};
 function choosePerson(i){if(S.mode==='overview')S.before=S.least;S.mode='focus';S.focus=i;slider(0);$('#panel').classList.remove('low');if(PHONE.matches)legend(false)}
 function overview(){if(S.mode==='focus')slider(S.before);S.mode='overview';S.focus=-1}
 function go(i){S.shown=80;choosePerson(i);if(PHONE.matches&&S.view==='graph')scrollTo(0,0);hover=null;$('#tip').hidden=true;layout();panel();write();$('#panel').scrollTop=0}
 function home(){overview();hover=null;$('#tip').hidden=true;layout();panel();write()}
-function view(v){S.view=v;$('#stage').hidden=v!=='graph';$('#table').hidden=v!=='list';$('#v-graph').classList.toggle('on',v==='graph');$('#v-list').classList.toggle('on',v==='list');for(const b of['graph','list'])$('#v-'+b).setAttribute('aria-pressed',String(v===b));if(v==='list')table();else{size();fit();draw()}}
+function view(v){S.view=v;title();$('#stage').hidden=v!=='graph';$('#table').hidden=v!=='list';$('#v-graph').classList.toggle('on',v==='graph');$('#v-list').classList.toggle('on',v==='list');for(const b of['graph','list'])$('#v-'+b).setAttribute('aria-current',v===b?'page':'false');if(v==='list')table();else{size();fit();draw()}}
 function refresh(){refilter();layout();panel();if(S.view==='list')table()}
-function words(){document.documentElement.lang=S.lang;$('#b-about').href='about.html#l='+S.lang;document.title=t('title');for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);Q.placeholder=t('search');Q.setAttribute('aria-label',t('search'));canvas.setAttribute('aria-label',t('canvas'));canvas.setAttribute('role','img');$('#b-info').ariaLabel=t('info');$('#z-in').ariaLabel=t('zoomin');$('#z-out').ariaLabel=t('zoomout');for(const l of['hr','en']){$('#l-'+l).classList.toggle('on',S.lang===l);$('#l-'+l).setAttribute('aria-pressed',String(S.lang===l))}}
+const title=()=>{document.title=(S.view==='list'?t('list')+' · ':'')+t('title')};
+function words(){document.documentElement.lang=S.lang;$('#b-about').href='about.html#l='+S.lang;title();for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);Q.placeholder=t('search');Q.setAttribute('aria-label',t('search'));canvas.setAttribute('aria-label',t('canvas'));canvas.setAttribute('role','img');$('#b-info').ariaLabel=t('info');$('#z-in').ariaLabel=t('zoomin');$('#z-out').ariaLabel=t('zoomout');for(const l of['hr','en']){$('#l-'+l).classList.toggle('on',S.lang===l);$('#l-'+l).setAttribute('aria-pressed',String(S.lang===l))}}
 function language(l){S.lang=l;words();$('#caption').textContent='';choose();panel();if(S.view==='list')table();write()}
-function read(){const h=new URLSearchParams(location.hash.slice(1));if(T[h.get('l')])S.lang=h.get('l');const i=byKey.get(h.get('p'));if(i!==undefined)choosePerson(i);else overview()}
-$('#home').onclick=()=>{view('graph');home()};$('#v-graph').onclick=()=>view('graph');$('#v-list').onclick=()=>view('list');$('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
+function read(){const h=new URLSearchParams(location.hash.slice(1));if(T[h.get('l')])S.lang=h.get('l');S.view=h.get('v')==='popis'?'list':'graph';const i=byKey.get(h.get('p'));if(i!==undefined)choosePerson(i);else overview()}
+$('#home').onclick=()=>{view('graph');home()};$('#v-graph').onclick=()=>{view('graph');write()};$('#v-list').onclick=()=>{view('list');write()};$('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
 for(const c of document.querySelectorAll('[data-type]'))c.onchange=()=>{S.types[+c.dataset.type]=+c.checked;refresh()};$('#least').oninput=e=>{S.least=STEPS[+e.target.value];hover=null;layout()};
 // pointing at the button shows the text; a click keeps it open, which is the only way on a touch screen
 const info=on=>{$('#caption').classList.toggle('open',on);$('#b-info').setAttribute('aria-expanded',String(on))};
@@ -223,5 +234,6 @@ $('#b-legend').onclick=()=>{legend($('#legend-body').hidden);if(PHONE.matches&&S
 $('#lines').onchange=e=>{S.lines=e.target.checked;hover=null;choose();draw()};   // the person pointed at keeps their lines
 $('#unsure').onchange=e=>{S.unsure=e.target.checked;refresh()};
 // a phone also reports a resize when its address bar slides away; the graph must not jump then
-onresize=()=>{const d=devicePixelRatio||1;if(S.view==='graph'&&(Math.abs(canvas.width-canvas.clientWidth*d)>1||Math.abs(canvas.height-canvas.clientHeight*d)>1)){size();fit();draw()}};onpopstate=()=>{read();words();layout();panel()};
-read();words();$('#legend').hidden=false;$('#loading').remove();refilter();size();view('graph');layout();panel();
+PHONE.onchange=()=>{if(S.view==='list')table()};
+onresize=()=>{const d=devicePixelRatio||1;if(S.view==='graph'&&(Math.abs(canvas.width-canvas.clientWidth*d)>1||Math.abs(canvas.height-canvas.clientHeight*d)>1)){size();fit();draw()}};onpopstate=()=>{read();words();view(S.view);layout();panel()};
+read();words();$('#legend').hidden=false;$('#loading').remove();refilter();size();view(S.view);layout();panel();
