@@ -4,11 +4,17 @@
 
 An interactive network of letters, based on the "Korespondencija" (correspondence) catalogue cards of the National and University Library in Zagreb ([stari.nsk.hr](http://stari.nsk.hr/ruk/?yearid=4&language=)). It shows who wrote to whom, how many letters, when, and the shelfmark they are kept under.
 
-- 17,073 cards, 21,270 records, 14,579 people, editorial boards and institutions
+- 17,073 cards, 21,270 records, 14,564 people, editorial boards and institutions
 - graph and list views, name search, selection by type and number of connections
 - adjustable appearance of the graph: spread, circle size, names, line strength, an optional star with the ten best-connected on its points; circles can be moved with the mouse, and the settings are kept in the link
 - every record links to its original card on the library's site
 - interface in Croatian and English
+
+![The whole graph as a star: circles are people, squares institutions and diamonds editorial boards](images/graph.webp)
+*The whole graph in the star arrangement, with the ten best-connected on its points: everyone with a known correspondent. From this distance only connections of at least 10 letters are drawn.*
+
+![The graph with the connections of Elza Kučera highlighted](images/elza-kucera.webp)
+*The connections of Elza Kučera.*
 
 **Running it locally:** download the repository and open `index.html` in a browser. No server or installation is needed.
 
@@ -23,6 +29,7 @@ This is not an official site of the library.
 | `index.html`, `style.css`, `app.js` | the page |
 | `about.html` | about the data |
 | `data.js` | the data, generated from the card database; do not edit by hand |
+| `images/` | pictures for this README |
 | `lib/d3-force.js` | graph layout, [D3](https://d3js.org/) by Mike Bostock |
 
 The scans and the programs that read the cards are not in this repository.
