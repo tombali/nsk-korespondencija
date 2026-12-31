@@ -130,6 +130,17 @@ function glide(old){const from=n=>old.get(n.i)||n.hub&&old.get(n.hub.i),l=nodes.
  arrive=()=>{for(const[n,,,X,Y]of l){n.x=X;n.y=Y}arrive=null;moving=false;cancelAnimationFrame(running)};next()}
 let name=null;   // for tests: a set that collects who got a name
 let arrive=null;   // ends the gliding at once
+// The places of the whole graph, worked out beforehand (positions.js, made by build_positions.py), so that nothing moves when the
+// page opens and everybody stands where they stood the last time. The few who are missing there (new people, or people shown apart
+// because of a filter) are set beside someone they wrote with. Without the file the places are worked out here.
+function ready(bodies,ties){const at=typeof PLACES==='undefined'||MAKING?null:PLACES[S.star?'star':'free'];if(!at)return false;
+ const lost=[];for(const b of bodies){const p=at[D.people[b.i][KEY]];if(p)[b.x,b.y]=p;else lost.push(b)}if(lost.length>bodies.length/4)return false;
+ if(lost.length){const near=new Map(lost.map(b=>[b,[]]));for(const l of ties){if(near.has(l.source))near.get(l.source).push(l.target);if(near.has(l.target))near.get(l.target).push(l.source)}
+  const far=Math.max(...bodies.map(b=>b.x===undefined?0:Math.hypot(b.x,b.y)));lost.forEach((b,k)=>{const o=near.get(b).find(o=>o.x!==undefined),a=k*2.4,q=o?o.room+b.room+6:far*(.9+.1*Math.sqrt(k/lost.length));b.x=(o?o.x:0)+q*Math.cos(a);b.y=(o?o.y:0)+q*Math.sin(a)})}
+ // rings that a filter made larger, and the people set beside others, push their neighbours aside; all others stay
+ if(lost.length||!S.unsure||!S.types.every(Boolean))d3.forceSimulation(bodies).force('c',d3.forceCollide(b=>b.room+4).iterations(2)).stop().tick(20);
+ return true}
+const MAKING=new URLSearchParams(location.search).has('positions');   // build_positions.py wants them worked out anew
 function layout(){if(arrive)arrive();cancelAnimationFrame(running);moving=false;const old=S.mode==='overview'&&nodes.length?new Map(nodes.map(n=>[n.i,[n.x*cam.k+cam.x,n.y*cam.k+cam.y,n.r*cam.k]])):new Map();if(nodes.length&&(whole||!homes))homes=new Map(nodes.map(n=>[n.i,[n.x,n.y]]));
  if($('#panel').hidden&&S.focus>=0&&innerWidth<1100)legend(false);   // no room for two columns beside the graph
  $('#panel').hidden=S.focus<0;size();const set=choose();
@@ -141,12 +152,13 @@ function layout(){if(arrive)arrive();cancelAnimationFrame(running);moving=false;
  if(S.mode==='overview'&&S.least){part(many);arrange(true);keep({version,least:S.least,star:S.star,nodes,links,at,core});fit();glide(old);return}
  // the simulation works on bodies of its own, in the usual look; arrange() puts the circles on the screen
  const body=new Map(core.map(n=>[n,{n,i:n.i,r:n.q,room:n.room}])),bodies=[...body.values()],ties=(many?links.filter(l=>!l.source.hub&&!l.target.hub):links).map(l=>({source:body.get(l.source),target:body.get(l.target)})),take=done=>{for(const b of bodies){b.n.bx=b.x;b.n.by=b.y}arrange(done)};
+ if(S.mode==='overview'&&ready(bodies,ties)){take(true);keep({version,least:S.least,star:S.star,nodes,links,at,core});fit();if(old.size)glide(old);else draw();return}
  if(many){bodies.sort((a,b)=>b.room-a.room||a.i-b.i);let area=0;bodies.forEach((n,k)=>{area+=(n.room+6)**2;const q=Math.sqrt(area)*1.15,a=k*2.39996;n.x=q*Math.cos(a)*1.25;n.y=q*Math.sin(a)*.8})}
  const sim=d3.forceSimulation(bodies).force('l',d3.forceLink(ties).distance(l=>many?20+l.source.room+l.target.room:34+l.source.r+l.target.r+(big?6:36)).strength(l=>S.mode==='overview'||many?.25/Math.sqrt(Math.min(deg[l.source.i],deg[l.target.i])):.5))
   .force('q',d3.forceManyBody().strength(n=>many?-20-n.room*5:-70-n.r*14).distanceMax(900)).force('c',d3.forceCollide(n=>many?n.room+4:n.r+5)).force('x',d3.forceX().strength(.05)).force('y',d3.forceY().strength(.07)).stop();
  const hold=S.star&&S.mode==='overview'?star(bodies,many):null;if(hold){sim.force('hold',hold);if(many)sim.force('x').strength(.02),sim.force('y').strength(.02)}
  const ticks=many?150:big?260:320;if(many)sim.alphaDecay(1-.001**(1/ticks));
- if(!many){sim.tick(ticks);take(true);if(S.mode==='overview')keep({version,least:S.least,star:S.star,nodes,links,at,core});fit();draw();return}
+ if(!many||MAKING){sim.tick(ticks);take(true);if(MAKING&&!$('#places'))document.body.append(el('script',{type:'application/json',id:'places',textContent:JSON.stringify(Object.fromEntries(core.map(n=>[D.people[n.i][KEY],[Math.round(n.bx),Math.round(n.by)]])))}));if(S.mode==='overview')keep({version,least:S.least,star:S.star,nodes,links,at,core});fit();draw();return}
  // a large graph settles in view, a few steps per frame, so that the page never freezes
  let done=0;moving=true;const kept=S.mode==='overview'&&{version,least:S.least,star:S.star,nodes,links,at,core};
  const next=()=>{const end=performance.now()+80;do{sim.tick();done++}while(done<ticks&&performance.now()<end);take(done>=ticks);if(moving)fit();if(done<ticks)running=requestAnimationFrame(next);else{moving=false;if(kept)keep(kept)}draw()};next()}
