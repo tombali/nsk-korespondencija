@@ -4,6 +4,7 @@ const [KEY,NAME,SHOWN,TYPE,DESC,NAMESAKE,SPELL,BARE]=[0,1,2,3,4,5,6,7];
 const [KIND,A,B,COUNT,UNIT,Y1,Y2,DATE,SHELF,LET,IMG,FLAGS,TEXT]=[0,1,2,3,4,5,6,7,8,9,10,11,12];
 const F={unsure:1,count:2,date:4,shelf:8,received:16};
 const COL=['#338ced','#e76624','#00a888','#8a8a8a'];
+const PHONE=matchMedia('(max-width:820px)');   // as in style.css: the side panel is a drawer at the bottom
 const TOUCH=matchMedia('(hover: none)').matches;
 const STEPS=[0,1,5,10,20,50,100];   // the slider in the legend: people with more connections than this
 const MANY=400;   // above this, people with one connection are set in rings around it instead of being simulated
@@ -11,7 +12,7 @@ const MANY=400;   // above this, people with one connection are set in rings aro
 // ---------------------------------------------------------------- texts
 const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',about:'O podacima',fit:'Poništi zumiranje',
  legend:'Legenda',least:'Osobe prema broju veza',leastAll:'sve',leastOver:n=>`više od ${n}`,type0:'Osoba',type1:'Uredništvo',type2:'Ustanova ili skupina',type3:'Nerazvrstano',unsure:'Uključi nesigurne veze',lines:'Prikaži linije',arrow:'Strelica ide od pošiljatelja prema primatelju. U gustom grafu strelice i crtkane linije vide se tek izbliza ili kad pokažete na nekoga. Veći krug znači više veza.',
- search:'Traži osobu ili ustanovu',none:'Nema rezultata',contacts:'veza',sent:'poslano',received:'primljeno',letters:'pisama',info:'O ovom prikazu',zoomin:'Povećaj',zoomout:'Umanji',canvas:'Graf dopisivanja. Isti podaci dostupni su u prikazu Popis.',
+ search:'Traži osobu ili ustanovu',none:'Nema rezultata',contacts:'veza',sent:'poslano',received:'primljeno',letters:'pisama',info:'O ovom prikazu',drawer:'Smanji ili proširi',zoomin:'Povećaj',zoomout:'Umanji',canvas:'Graf dopisivanja. Isti podaci dostupni su u prikazu Popis.',
  overview:n=>`Sve osobe i ustanove s poznatim dopisnikom (${n}). Približite prikaz za više imena ili odaberite nekoga za sve njegove veze.`,over:(k,n)=>`Osobe i ustanove s više od ${k} ${k===1?"veze":"veza"} (${n}). Odaberite nekoga za njegove veze.`,alone:n=>` Bez poveznice: ${n}, jer njihovi dopisnici imaju premalo veza da bi bili prikazani.`,far:n=>` Iz daljine se vide samo veze s najmanje ${n} pisama, a ostale kad približite prikaz ili ${TOUCH?'odaberete nekoga':'pokazivačem prijeđete preko nekoga'}.`,
  focus:(n,c)=>`${n}: sve veze (${c}).`,part:(n,c,all)=>`${n}: ${c} od ${all} veza.`,off:x=>` Isključeno u legendi: ${x}.`,offUnsure:'nesigurne veze',allOn:'Uključi sve',hiddenType:n=>`${n} zapisa je skriveno jer su neke vrste isključene u legendi.`,
  back:'Natrag na pregled',
@@ -20,7 +21,7 @@ const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',about:
  undated:'bez datuma',noCount:'broj nečitljiv',sig:'sign.',bare:'samo prezime',bareNote:'Na kartici je samo prezime, bez imena. Nitko drugi u katalogu nema to prezime.',unsureNote:'nesigurno ime',both:'Ista prepiska može biti zapisana na karticama obiju osoba. Prikazane su obje, ali se u zbroju računa samo jednom.'},
 en:{title:'Database of Correspondence at the NSK',graph:'Graph',list:'List',about:'About the data',fit:'Reset zoom',
  legend:'Legend',least:'People by number of connections',leastAll:'all',leastOver:n=>`more than ${n}`,type0:'Person',type1:'Editorial board',type2:'Institution or group',type3:'Unclassified',unsure:'Include uncertain connections',lines:'Show lines',arrow:'Arrows run from sender to recipient. In a dense graph, arrows and dashes appear only up close or when you point at someone. A larger circle means more connections.',
- search:'Find a person or institution',none:'No results',contacts:'connections',sent:'sent',received:'received',letters:'letters',info:'About this view',zoomin:'Zoom in',zoomout:'Zoom out',canvas:'Graph of the correspondence. The same data is available in the List view.',
+ search:'Find a person or institution',none:'No results',contacts:'connections',sent:'sent',received:'received',letters:'letters',info:'About this view',drawer:'Shrink or expand',zoomin:'Zoom in',zoomout:'Zoom out',canvas:'Graph of the correspondence. The same data is available in the List view.',
  overview:n=>`All people and institutions with a known correspondent (${n}). Zoom in for more names, or choose one to see all their connections.`,over:(k,n)=>`People and institutions with more than ${k} ${k===1?"connection":"connections"} (${n}). Choose one to see their connections.`,alone:n=>` Without a link: ${n}, because their correspondents have too few connections to be shown.`,far:n=>` From afar, only connections of ${n} or more letters are drawn; the others appear when you zoom in or ${TOUCH?'choose someone':'point at someone'}.`,
  focus:(n,c)=>`${n}: all connections (${c}).`,part:(n,c,all)=>`${n}: ${c} of ${all} connections.`,off:x=>` Switched off in the legend: ${x}.`,offUnsure:'uncertain connections',allOn:'Switch all on',hiddenType:n=>`${n} records are hidden because some types are switched off in the legend.`,
  back:'Back to overview',
@@ -84,8 +85,15 @@ function layout(){cancelAnimationFrame(running);moving=false;$('#panel').hidden=
  let done=0;moving=true;const kept=S.mode==='overview'&&{version,least:S.least,nodes,links,at};
  const step=()=>{const end=performance.now()+80;do{sim.tick();done++}while(done<ticks&&performance.now()<end);seat();if(moving)fit();if(done<ticks)running=requestAnimationFrame(step);else{moving=false;if(kept)saved=kept}draw()};step()}
 function size(){const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;return r}
+// on a phone: how much of the window the drawer covers, and making it small (only the name) or large
+const PEEK=92;let fitted='';
+const drawer=()=>{const P=$('#panel');return !PHONE.matches||P.hidden?0:P.classList.contains('low')?PEEK:P.offsetHeight};
+function low(on){const same=fitted===[cam.k,cam.x,cam.y].join();$('#panel').classList.toggle('low',on);const g=$('#panel .grip');if(g)g.setAttribute('aria-expanded',String(!on));if(same&&S.view==='graph'){fit();draw()}}
+function grip(){let y=null,moved=false;const b=el('button',{className:'grip',type:'button',ariaLabel:t('drawer'),ariaExpanded:String(!$('#panel').classList.contains('low'))});
+ b.onpointerdown=e=>{y=e.clientY;moved=false;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(y!==null&&Math.abs(e.clientY-y)>24){low(e.clientY>y);y=null;moved=true}};
+ b.onpointerup=b.onpointercancel=()=>{y=null};b.onclick=()=>{if(!moved)low(!$('#panel').classList.contains('low'));moved=false};return b}
 function fit(){const r=canvas.getBoundingClientRect();if(!nodes.length||!r.width)return;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const n of nodes){a=Math.min(a,n.x-n.r);b=Math.max(b,n.x+n.r);c=Math.min(c,n.y-n.r);d=Math.max(d,n.y+n.r)}
- const k=Math.min(1.7,(r.width-90)/(b-a),(r.height-100)/(d-c));cam={k,x:r.width/2-k*(a+b)/2,y:r.height/2-k*(c+d)/2}}
+ const over=drawer(),h=over?Math.max(160,Math.min(r.height,innerHeight-over-r.top)):r.height,k=Math.min(1.7,(r.width-90)/(b-a),(h-(over?50:100))/(d-c));cam={k,x:r.width/2-k*(a+b)/2,y:h/2-k*(c+d)/2};fitted=[cam.k,cam.x,cam.y].join()}
 
 // ---------------------------------------------------------------- drawing
 const curve=l=>{const{source:s,target:e}=l,dx=e.x-s.x,dy=e.y-s.y;return[(s.x+e.x)/2-dy*.14,(s.y+e.y)/2+dx*.14]};
@@ -153,7 +161,7 @@ function panel(){const P=$('#panel');P.replaceChildren();
  if(S.focus<0)return;
  const i=S.focus,p=D.people[i],all=mine[i].map(x=>D.entries[x]),real=all.filter(e=>e[KIND]===0&&passes(e)),rest=all.filter(e=>e[KIND]!==0),hidden=S.unsure?0:all.filter(e=>e[KIND]===0&&typesOn(e)&&e[FLAGS]&F.unsure).length,byType=all.filter(e=>e[KIND]===0&&!typesOn(e)).length;
  let sent=0,got=0;for(const q of pairs.values()){if(q.a===i)sent+=q.n;if(q.b===i)got+=q.n}
- P.append(el('button',{className:'x',type:'button',title:t('back'),ariaLabel:t('back'),textContent:'×',onclick:home}),el('h2',{},listed(i),tag(i)),el('p',{className:'soft',textContent:[t('type'+p[TYPE]),p[DESC],years(mine[i].filter(x=>passes(D.entries[x])))].filter(Boolean).join(' · ')}));
+ P.append(el('div',{className:'top'},grip(),el('button',{className:'x',type:'button',title:t('back'),ariaLabel:t('back'),textContent:'×',onclick:home}),el('h2',{},listed(i),tag(i))),el('p',{className:'soft',textContent:[t('type'+p[TYPE]),p[DESC],years(mine[i].filter(x=>passes(D.entries[x])))].filter(Boolean).join(' · ')}));
  if(p[BARE])P.append(el('p',{className:'small soft',textContent:t('bareNote')}));
  if(p[NAMESAKE])P.append(el('p',{className:'small soft',textContent:t('namesake')}));
  P.append(el('div',{className:'tot'},...[[deg[i],'contacts'],[sent,'sent'],[got,'received']].map(([n,k])=>el('div',{className:'soft small'},el('b',{style:'color:#efefef',textContent:num(n)}),t(k)))));
@@ -193,7 +201,7 @@ const write=()=>{const h=new URLSearchParams();if(S.focus>=0)h.set('p',D.people[
 const slider=k=>{S.least=k;$('#least').value=STEPS.indexOf(k)};
 function choosePerson(i){if(S.mode==='overview')S.before=S.least;S.mode='focus';S.focus=i;slider(0)}
 function overview(){if(S.mode==='focus')slider(S.before);S.mode='overview';S.focus=-1}
-function go(i){S.shown=80;choosePerson(i);hover=null;$('#tip').hidden=true;layout();panel();write();$('#panel').scrollTop=0}
+function go(i){S.shown=80;choosePerson(i);$('#panel').classList.remove('low');if(PHONE.matches&&S.view==='graph')scrollTo(0,0);hover=null;$('#tip').hidden=true;layout();panel();write();$('#panel').scrollTop=0}
 function home(){overview();hover=null;$('#tip').hidden=true;layout();panel();write()}
 function view(v){S.view=v;$('#stage').hidden=v!=='graph';$('#table').hidden=v!=='list';$('#v-graph').classList.toggle('on',v==='graph');$('#v-list').classList.toggle('on',v==='list');for(const b of['graph','list'])$('#v-'+b).setAttribute('aria-pressed',String(v===b));if(v==='list')table();else{size();fit();draw()}}
 function refresh(){refilter();layout();panel();if(S.view==='list')table()}
@@ -208,5 +216,6 @@ $('#b-info').onclick=()=>info(!$('#caption').classList.contains('open'));
 $('#b-legend').onclick=e=>{const b=$('#legend-body');b.hidden=!b.hidden;e.currentTarget.setAttribute('aria-expanded',String(!b.hidden))};
 $('#lines').onchange=e=>{S.lines=e.target.checked;hover=null;choose();draw()};   // the person pointed at keeps their lines
 $('#unsure').onchange=e=>{S.unsure=e.target.checked;refresh()};
-onresize=()=>{if(S.view==='graph'){size();fit();draw()}};onpopstate=()=>{read();words();layout();panel()};
+// a phone also reports a resize when its address bar slides away; the graph must not jump then
+onresize=()=>{const d=devicePixelRatio||1;if(S.view==='graph'&&(Math.abs(canvas.width-canvas.clientWidth*d)>1||Math.abs(canvas.height-canvas.clientHeight*d)>1)){size();fit();draw()}};onpopstate=()=>{read();words();layout();panel()};
 read();words();refilter();size();view('graph');layout();panel();
