@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=9d666c0d"></head><body>
+<title>Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=ab1e38b2"></head><body>
 <header>
   <h1><button id="home" data-t="title"></button></h1>
   <div class="search"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div>
@@ -10,11 +10,11 @@
 </header>
 <main>
   <section id="stage">
-    <canvas id="c" tabindex="0"></canvas>
+    <canvas id="c" tabindex="0"></canvas><p id="loading" role="status"></p><script>document.getElementById("loading").textContent=/[#&]l=en/.test(location.hash)?"Loading…":"Učitavanje…"</script>
     <div id="tip" hidden></div>
     <button id="b-info" type="button" aria-describedby="caption" aria-expanded="false">i</button><p id="caption"></p>
     <div id="zoom"><button id="z-in" type="button">+</button><button id="z-out" type="button">−</button><button id="z-fit" type="button" data-t="fit"></button></div>
-    <div id="legend" role="group" aria-labelledby="b-legend"><button id="b-legend" type="button" data-t="legend" aria-expanded="true" aria-controls="legend-body"></button><div id="legend-body">
+    <div id="legend" hidden role="group" aria-labelledby="b-legend"><button id="b-legend" type="button" data-t="legend" aria-expanded="true" aria-controls="legend-body"></button><div id="legend-body">
       <label><input type="checkbox" data-type="0" checked autocomplete="off"><i class="s0"></i><span data-t="type0"></span></label>
       <label><input type="checkbox" data-type="1" checked autocomplete="off"><i class="s1"></i><span data-t="type1"></span></label>
       <label><input type="checkbox" data-type="2" checked autocomplete="off"><i class="s2"></i><span data-t="type2"></span></label>
@@ -29,5 +29,5 @@
   <aside id="panel" aria-live="polite" hidden></aside>
 </main>
 <noscript>Za ovu stranicu potreban je JavaScript. This page needs JavaScript.</noscript>
-<script src="lib/d3-force.js?v=e57b788a"></script><script src="data.js?v=91857d22"></script><script src="app.js?v=7e171c49"></script>
+<script src="lib/d3-force.js?v=e57b788a"></script><script src="data.js?v=91857d22"></script><script src="app.js?v=44f47d04"></script>
 </body></html>

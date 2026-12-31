@@ -93,7 +93,10 @@ function grip(){let y=null,moved=false;const b=el('button',{className:'grip',typ
  b.onpointerdown=e=>{y=e.clientY;moved=false;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(y!==null&&Math.abs(e.clientY-y)>24){low(e.clientY>y);y=null;moved=true}};
  b.onpointerup=b.onpointercancel=()=>{y=null};b.onclick=()=>{if(!moved)low(!$('#panel').classList.contains('low'));moved=false};return b}
 function fit(){const r=canvas.getBoundingClientRect();if(!nodes.length||!r.width)return;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const n of nodes){a=Math.min(a,n.x-n.r);b=Math.max(b,n.x+n.r);c=Math.min(c,n.y-n.r);d=Math.max(d,n.y+n.r)}
- const over=drawer(),h=over?Math.max(160,Math.min(r.height,innerHeight-over-r.top)):r.height,k=Math.min(1.7,(r.width-90)/(b-a),(h-(over?50:100))/(d-c));cam={k,x:r.width/2-k*(a+b)/2,y:h/2-k*(c+d)/2};fitted=[cam.k,cam.x,cam.y].join()}
+ const over=drawer(),h=over?Math.max(160,Math.min(r.height,innerHeight-over-r.top)):r.height;let k=Math.min(1.7,(r.width-90)/(b-a),(h-(over?50:100))/(d-c));
+ // on a phone the whole graph would be too small for any name: it fills the height, at zoom .2 or more, and its sides are off the screen
+ if(PHONE.matches&&S.mode==='overview'&&nodes.length>MANY)k=Math.max(k,(h-24)/(d-c),.2);
+ cam={k,x:r.width/2-k*(a+b)/2,y:h/2-k*(c+d)/2};fitted=[cam.k,cam.x,cam.y].join()}
 
 // ---------------------------------------------------------------- drawing
 const curve=l=>{const{source:s,target:e}=l,dx=e.x-s.x,dy=e.y-s.y;return[(s.x+e.x)/2-dy*.14,(s.y+e.y)/2+dx*.14]};
@@ -221,4 +224,4 @@ $('#lines').onchange=e=>{S.lines=e.target.checked;hover=null;choose();draw()};  
 $('#unsure').onchange=e=>{S.unsure=e.target.checked;refresh()};
 // a phone also reports a resize when its address bar slides away; the graph must not jump then
 onresize=()=>{const d=devicePixelRatio||1;if(S.view==='graph'&&(Math.abs(canvas.width-canvas.clientWidth*d)>1||Math.abs(canvas.height-canvas.clientHeight*d)>1)){size();fit();draw()}};onpopstate=()=>{read();words();layout();panel()};
-read();words();refilter();size();view('graph');layout();panel();
+read();words();$('#legend').hidden=false;$('#loading').remove();refilter();size();view('graph');layout();panel();
