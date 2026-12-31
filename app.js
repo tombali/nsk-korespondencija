@@ -11,7 +11,7 @@ const MANY=400;   // above this, people with one connection are set in rings aro
 
 // ---------------------------------------------------------------- texts
 const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',about:'O podacima',fit:'Poništi zumiranje',
- legend:'Legenda',least:'Osobe prema broju veza',leastAll:'sve',leastOver:n=>`više od ${n}`,type0:'Osoba',type1:'Uredništvo',type2:'Ustanova ili skupina',type3:'Nerazvrstano',unsure:'Uključi nesigurne veze',lines:'Prikaži linije',arrow:'Strelica ide od pošiljatelja prema primatelju. U gustom grafu strelice i crtkane linije vide se tek izbliza ili kad pokažete na nekoga. Veći krug znači više veza.',
+ legend:'Legenda i filtri',least:'Osobe prema broju veza',leastAll:'sve',leastOver:n=>`više od ${n}`,type0:'Osoba',type1:'Uredništvo',type2:'Ustanova ili skupina',type3:'Nerazvrstano',unsure:'Uključi nesigurne veze',lines:'Prikaži linije',arrow:'Strelica ide od pošiljatelja prema primatelju. U gustom grafu strelice i crtkane linije vide se tek izbliza ili kad pokažete na nekoga. Veći krug znači više veza.',
  search:'Traži osobu ili ustanovu',none:'Nema rezultata',contacts:'veza',sent:'poslano',received:'primljeno',letters:'pisama',info:'O ovom prikazu',drawer:'Smanji ili proširi',zoomin:'Povećaj',zoomout:'Umanji',canvas:'Graf dopisivanja. Isti podaci dostupni su u prikazu Popis.',
  overview:n=>`Sve osobe i ustanove s poznatim dopisnikom (${n}). Približite prikaz za više imena ili odaberite nekoga za sve njegove veze.`,over:(k,n)=>`Osobe i ustanove s više od ${k} ${k===1?"veze":"veza"} (${n}). Odaberite nekoga za njegove veze.`,alone:n=>` Bez poveznice: ${n}, jer njihovi dopisnici imaju premalo veza da bi bili prikazani.`,far:n=>` Iz daljine se vide samo veze s najmanje ${n} pisama, a ostale kad približite prikaz ili ${TOUCH?'odaberete nekoga':'pokazivačem prijeđete preko nekoga'}.`,
  focus:(n,c)=>`${n}: sve veze (${c}).`,part:(n,c,all)=>`${n}: ${c} od ${all} veza.`,off:x=>` Isključeno u legendi: ${x}.`,offUnsure:'nesigurne veze',allOn:'Uključi sve',hiddenType:n=>`${n} zapisa je skriveno jer su neke vrste isključene u legendi.`,
@@ -20,7 +20,7 @@ const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',about:
  unknown:'Nepoznati ili razni dopisnici',summaryLine:'Zbirni zapis',unread:'Nečitljivo',hiddenHere:n=>`${n} nesigurnih zapisa je skriveno.`,showThem:'Prikaži ih',noEntries:'Nema zapisa uz trenutačne filtre.',years:'Godine',nm:'Ime',kind:'Vrsta',namesake:'Više osoba u katalogu ima ovo ime.',
  undated:'bez datuma',noCount:'broj nečitljiv',sig:'sign.',bare:'samo prezime',bareNote:'Na kartici je samo prezime, bez imena. Nitko drugi u katalogu nema to prezime.',unsureNote:'nesigurno ime',both:'Ista prepiska može biti zapisana na karticama obiju osoba. Prikazane su obje, ali se u zbroju računa samo jednom.'},
 en:{title:'Database of Correspondence at the NSK',graph:'Graph',list:'List',about:'About the data',fit:'Reset zoom',
- legend:'Legend',least:'People by number of connections',leastAll:'all',leastOver:n=>`more than ${n}`,type0:'Person',type1:'Editorial board',type2:'Institution or group',type3:'Unclassified',unsure:'Include uncertain connections',lines:'Show lines',arrow:'Arrows run from sender to recipient. In a dense graph, arrows and dashes appear only up close or when you point at someone. A larger circle means more connections.',
+ legend:'Legend and filters',least:'People by number of connections',leastAll:'all',leastOver:n=>`more than ${n}`,type0:'Person',type1:'Editorial board',type2:'Institution or group',type3:'Unclassified',unsure:'Include uncertain connections',lines:'Show lines',arrow:'Arrows run from sender to recipient. In a dense graph, arrows and dashes appear only up close or when you point at someone. A larger circle means more connections.',
  search:'Find a person or institution',none:'No results',contacts:'connections',sent:'sent',received:'received',letters:'letters',info:'About this view',drawer:'Shrink or expand',zoomin:'Zoom in',zoomout:'Zoom out',canvas:'Graph of the correspondence. The same data is available in the List view.',
  overview:n=>`All people and institutions with a known correspondent (${n}). Zoom in for more names, or choose one to see all their connections.`,over:(k,n)=>`People and institutions with more than ${k} ${k===1?"connection":"connections"} (${n}). Choose one to see their connections.`,alone:n=>` Without a link: ${n}, because their correspondents have too few connections to be shown.`,far:n=>` From afar, only connections of ${n} or more letters are drawn; the others appear when you zoom in or ${TOUCH?'choose someone':'point at someone'}.`,
  focus:(n,c)=>`${n}: all connections (${c}).`,part:(n,c,all)=>`${n}: ${c} of ${all} connections.`,off:x=>` Switched off in the legend: ${x}.`,offUnsure:'uncertain connections',allOn:'Switch all on',hiddenType:n=>`${n} records are hidden because some types are switched off in the legend.`,
@@ -88,7 +88,7 @@ function size(){const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;can
 // on a phone: how much of the window the drawer covers, and making it small (only the name) or large
 const PEEK=92;let fitted='';
 const drawer=()=>{const P=$('#panel');return !PHONE.matches||P.hidden?0:P.classList.contains('low')?PEEK:P.offsetHeight};
-function low(on){const same=fitted===[cam.k,cam.x,cam.y].join();$('#panel').classList.toggle('low',on);const g=$('#panel .grip');if(g)g.setAttribute('aria-expanded',String(!on));if(same&&S.view==='graph'){fit();draw()}}
+function low(on){const same=fitted===[cam.k,cam.x,cam.y].join();$('#panel').classList.toggle('low',on);if(!on&&PHONE.matches)legend(false);const g=$('#panel .grip');if(g)g.setAttribute('aria-expanded',String(!on));if(same&&S.view==='graph'){fit();draw()}}
 function grip(){let y=null,moved=false;const b=el('button',{className:'grip',type:'button',ariaLabel:t('drawer'),ariaExpanded:String(!$('#panel').classList.contains('low'))});
  b.onpointerdown=e=>{y=e.clientY;moved=false;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(y!==null&&Math.abs(e.clientY-y)>24){low(e.clientY>y);y=null;moved=true}};
  b.onpointerup=b.onpointercancel=()=>{y=null};b.onclick=()=>{if(!moved)low(!$('#panel').classList.contains('low'));moved=false};return b}
@@ -134,12 +134,14 @@ function pick(x,y){const[u,v]=world(x,y);let best=null,bd=1e9;for(const n of nod
 const years=l=>{let a=9999,b=0;for(const i of l){const e=D.entries[i];if(e[Y1]&&!(e[FLAGS]&F.date)){a=Math.min(a,e[Y1]);b=Math.max(b,e[Y2]||e[Y1])}}return b?a===b?''+a:`${a}–${b}`:''};
 function tip(x,y){const b=$('#tip');if(!hover){b.hidden=true;return}b.replaceChildren();if(hover.i!==undefined){b.append(el('strong',{},pretty(hover.i),tag(hover.i)),el('div',{className:'soft',textContent:`${num(deg[hover.i])} ${t('contacts')}`+(D.people[hover.i][DESC]?' · '+D.people[hover.i][DESC]:'')}))}
  else{const p=hover.p;b.append(el('strong',{},pretty(p.a),tag(p.a),' → ',pretty(p.b),tag(p.b)),el('div',{className:'soft',textContent:[p.n?`${num(p.n)} ${lettersWord(p.n)}`:t('noCount'),years(p.list)].filter(Boolean).join(' · ')}))}
- b.hidden=false;const r=$('#stage').getBoundingClientRect();b.style.left=Math.min(x+14,r.width-b.offsetWidth-8)+'px';b.style.top=Math.max(6,Math.min(y+14,r.height-b.offsetHeight-8))+'px'}
+ b.hidden=false;const r=$('#stage').getBoundingClientRect();b.style.left=Math.min(x+14,r.width-b.offsetWidth-8)+'px';y+=canvas.offsetTop;b.style.top=Math.max(6,Math.min(y+14,r.height-b.offsetHeight-8))+'px'}
 const ptr=new Map();let moved=0,held=null,pinch=0;const pos=e=>{const r=canvas.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-canvas.onpointerdown=e=>{info(false);const p=pos(e);canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,p);moved=0;held=ptr.size===1?pick(...p):null;pinch=0};
+canvas.onpointerdown=e=>{info(false);if(PHONE.matches&&!$('#legend-body').hidden){legend(false);return}   // a tap beside the open drawer only closes it
+ const p=pos(e);canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,p);moved=0;held=ptr.size===1?pick(...p):null;pinch=0};
+// only a mouse can move a circle: up close, a finger always lands on one and could never move the view
 canvas.onpointermove=e=>{const p=pos(e),o=ptr.get(e.pointerId);if(!o){const h=pick(...p);if(h!==hover){hover=h;canvas.classList.toggle('hit',!!h);draw()}tip(...p);return}
  const dx=p[0]-o[0],dy=p[1]-o[1];ptr.set(e.pointerId,p);if(ptr.size===2){const[a,b]=[...ptr.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(q/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=q;moved=99;return}
- moved+=Math.abs(dx)+Math.abs(dy);if(moved<5)return;if(held&&held.i!==undefined){for(const n of[held,...(held.leaves||[])]){n.x+=dx/cam.k;n.y+=dy/cam.k}}else{moving=false;cam.x+=dx;cam.y+=dy}$('#tip').hidden=true;draw()};
+ moved+=Math.abs(dx)+Math.abs(dy);if(moved<5)return;if(held&&held.i!==undefined&&e.pointerType==='mouse'){for(const n of[held,...(held.leaves||[])]){n.x+=dx/cam.k;n.y+=dy/cam.k}}else{moving=false;cam.x+=dx;cam.y+=dy}$('#tip').hidden=true;draw()};
 canvas.onpointerup=canvas.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0;if(e.type==='pointerup'&&moved<5&&held){if(held.i!==undefined)go(held.i);else go(held.p.a)}held=null};
 canvas.onpointerleave=()=>{if(hover){hover=null;draw()}$('#tip').hidden=true};
 function zoom(f,x,y){moving=false;const k=Math.max(.03,Math.min(6,cam.k*f));cam.x=x-(x-cam.x)*k/cam.k;cam.y=y-(y-cam.y)*k/cam.k;cam.k=k;draw()}
@@ -199,9 +201,9 @@ Q.onkeydown=e=>{if(e.key==='Enter'&&hits.length){take(hits[sel]);e.preventDefaul
 const write=()=>{const h=new URLSearchParams();if(S.focus>=0)h.set('p',D.people[S.focus][KEY]);h.set('l',S.lang);const s='#'+h;if(location.hash!==s)history.pushState(null,'',s)};
 // a person is opened with all connections, so the slider goes to "all"; the overview gets its own step back
 const slider=k=>{S.least=k;$('#least').value=STEPS.indexOf(k)};
-function choosePerson(i){if(S.mode==='overview')S.before=S.least;S.mode='focus';S.focus=i;slider(0)}
+function choosePerson(i){if(S.mode==='overview')S.before=S.least;S.mode='focus';S.focus=i;slider(0);$('#panel').classList.remove('low');if(PHONE.matches)legend(false)}
 function overview(){if(S.mode==='focus')slider(S.before);S.mode='overview';S.focus=-1}
-function go(i){S.shown=80;choosePerson(i);$('#panel').classList.remove('low');if(PHONE.matches&&S.view==='graph')scrollTo(0,0);hover=null;$('#tip').hidden=true;layout();panel();write();$('#panel').scrollTop=0}
+function go(i){S.shown=80;choosePerson(i);if(PHONE.matches&&S.view==='graph')scrollTo(0,0);hover=null;$('#tip').hidden=true;layout();panel();write();$('#panel').scrollTop=0}
 function home(){overview();hover=null;$('#tip').hidden=true;layout();panel();write()}
 function view(v){S.view=v;$('#stage').hidden=v!=='graph';$('#table').hidden=v!=='list';$('#v-graph').classList.toggle('on',v==='graph');$('#v-list').classList.toggle('on',v==='list');for(const b of['graph','list'])$('#v-'+b).setAttribute('aria-pressed',String(v===b));if(v==='list')table();else{size();fit();draw()}}
 function refresh(){refilter();layout();panel();if(S.view==='list')table()}
@@ -213,7 +215,8 @@ for(const c of document.querySelectorAll('[data-type]'))c.onchange=()=>{S.types[
 // pointing at the button shows the text; a click keeps it open, which is the only way on a touch screen
 const info=on=>{$('#caption').classList.toggle('open',on);$('#b-info').setAttribute('aria-expanded',String(on))};
 $('#b-info').onclick=()=>info(!$('#caption').classList.contains('open'));
-$('#b-legend').onclick=e=>{const b=$('#legend-body');b.hidden=!b.hidden;e.currentTarget.setAttribute('aria-expanded',String(!b.hidden))};
+const legend=on=>{$('#legend-body').hidden=!on;$('#b-legend').setAttribute('aria-expanded',String(on))};legend(!PHONE.matches);
+$('#b-legend').onclick=()=>{legend($('#legend-body').hidden);if(PHONE.matches&&S.focus>=0&&!$('#legend-body').hidden)low(true)};   // no room for two open drawers
 $('#lines').onchange=e=>{S.lines=e.target.checked;hover=null;choose();draw()};   // the person pointed at keeps their lines
 $('#unsure').onchange=e=>{S.unsure=e.target.checked;refresh()};
 // a phone also reports a resize when its address bar slides away; the graph must not jump then
