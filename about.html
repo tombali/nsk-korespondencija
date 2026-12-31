@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>O podacima · Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=e225c4c2"></head><body>
+<title>O podacima · Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=fea22ef1"></head><body>
 <header>
   <a id="back" class="button" href="index.html">← Baza korespondencije u NSK</a>
   <div class="lang" role="group"><button id="l-hr" type="button" lang="hr" aria-label="Hrvatski" title="Hrvatski">HR</button><button id="l-en" type="button" lang="en" aria-label="English" title="English">EN</button></div>
@@ -14,10 +14,10 @@
   <p>Nekim osobama ime nije navedeno na kartici, nego je dopunjeno ili ispravljeno prema literaturi i drugim izvorima. Takva su imena zaključena, a ne pročitana s kartice.</p>
   <p>Opisi osoba i ustanova (zanimanje, mjesto i slično) preuzeti su s kartica.</p>
   <p>U ručnoj provjeri 100 nasumičnih dovršenih kartica 97 ih je bilo potpuno ispravno. Podaci su nakon toga još ispravljani.</p>
-  <p>Veze kod kojih nije sigurno o kojoj je osobi riječ iscrtkane su, a mogu se isključiti u legendi. Osobe s oznakom „samo prezime” na kartici nemaju ime, ali nitko drugi u katalogu nema to prezime. Oznaka [?] stoji uz nesiguran broj, godinu ili signaturu, a nesigurni brojevi ne ulaze u zbrojeve.</p>
+  <p>Veze kod kojih nije sigurno o kojoj je osobi riječ iscrtkane su, a mogu se isključiti u legendi. Kad se prikazuju samo osobe s više veza, one koje tada nemaju poveznicu ni s kim izdvojene su u zasebnom krugu, a iz daljine se crtaju samo veze s više pisama. Raspored i razmaci u grafu služe preglednosti i nemaju značenje. Osobe s oznakom „samo prezime” na kartici nemaju ime, ali nitko drugi u katalogu nema to prezime. Oznaka [?] stoji uz nesiguran broj, godinu ili signaturu, a nesigurni brojevi ne ulaze u zbrojeve.</p>
   <p>Ista prepiska može biti zapisana na karticama obiju osoba. Prikazane su obje, ali se u zbroju računa samo jednom.</p>
   <p>Provjerite karticu prije navođenja podataka.</p>
-  <p class="small soft">Podaci od <span class="built"></span> · d3-force (ISC)</p>
+  <p class="small soft">Podaci od <span class="built"></span> · D3.js (ISC)</p>
 </article>
 <article lang="en">
   <h2>About the data</h2>
@@ -28,10 +28,10 @@
   <p>For some people the name is not given on the card, but was completed or corrected from books and other sources. Such names are inferred, not read from the card.</p>
   <p>Descriptions of people and institutions (occupation, place and the like) are taken from the cards.</p>
   <p>In a check by hand of 100 random finished cards, 97 were fully right. The data has been corrected further since then.</p>
-  <p>Connections where it is not certain which person is meant are dashed, and can be switched off in the legend. People marked "surname only" have no given name on the card, but nobody else in the catalogue has that surname. [?] marks an uncertain number, year or shelfmark; uncertain numbers are left out of totals.</p>
+  <p>Connections where it is not certain which person is meant are dashed, and can be switched off in the legend. When only people with more connections are shown, those left without a link to anyone are set apart in a circle of their own, and from afar only connections with more letters are drawn. Positions and distances in the graph are chosen for legibility and have no meaning. People marked "surname only" have no given name on the card, but nobody else in the catalogue has that surname. [?] marks an uncertain number, year or shelfmark; uncertain numbers are left out of totals.</p>
   <p>The same correspondence can be recorded on the cards of both people. Both are shown, but the total counts them once.</p>
   <p>Check the card before citing anything.</p>
-  <p class="small soft">Data of <span class="built"></span> · d3-force (ISC)</p>
+  <p class="small soft">Data of <span class="built"></span> · D3.js (ISC)</p>
 </article>
 <script>
 // without JavaScript both languages are shown
@@ -44,5 +44,5 @@ $('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
 const asked=new URLSearchParams(location.hash.slice(1)).get('l');
 language(asked==='en'?'en':'hr');
 </script>
-<script src="data.js?v=91857d22" defer onload="for(const x of document.querySelectorAll('.built'))x.textContent=KORESPONDENCIJA.built"></script>
+<script src="data.js?v=be44ff86" defer onload="for(const x of document.querySelectorAll('.built'))x.textContent=KORESPONDENCIJA.built"></script>
 </body></html>

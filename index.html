@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=e225c4c2"></head><body>
+<title>Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=fea22ef1"></head><body>
 <header>
   <h1><button id="home" data-t="title"></button></h1>
   <div class="search"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div>
@@ -22,6 +22,13 @@
       <label class="unsure"><input type="checkbox" id="lines" checked autocomplete="off"><i class="dash solid"></i><span data-t="lines"></span></label>
       <label><input type="checkbox" id="unsure" checked autocomplete="off"><i class="dash"></i><span data-t="unsure"></span></label>
       <div class="least"><label for="least" data-t="least"></label><output id="least-now" for="least"></output><input id="least" type="range" min="0" max="6" step="1" value="0" autocomplete="off"><div id="ticks" aria-hidden="true"></div></div>
+      <div id="look" role="group" aria-labelledby="look-name"><p id="look-name" data-t="look"></p>
+        <label class="star"><input id="i-star" type="checkbox" autocomplete="off"><span data-t="star"></span></label>
+        <label><span data-t="spread"></span><input id="i-spread" type="range" min="1" max="5" step="1" value="3" autocomplete="off"></label>
+        <label><span data-t="size"></span><input id="i-size" type="range" min="1" max="5" step="1" value="3" autocomplete="off"></label>
+        <label><span data-t="names"></span><input id="i-names" type="range" min="1" max="5" step="1" value="3" autocomplete="off"></label>
+        <label><span data-t="strength"></span><input id="i-strength" type="range" min="1" max="5" step="1" value="3" autocomplete="off"></label>
+        <button id="i-reset" type="button" data-t="reset" hidden></button></div>
       <p data-t="arrow"></p>
     </div></div>
   </section>
@@ -29,5 +36,5 @@
   <aside id="panel" aria-live="polite" hidden></aside>
 </main>
 <noscript>Za ovu stranicu potreban je JavaScript. This page needs JavaScript.</noscript>
-<script src="lib/d3-force.js?v=e57b788a"></script><script src="data.js?v=91857d22"></script><script src="app.js?v=ee47d700"></script>
+<script src="lib/d3-force.js?v=e57b788a"></script><script src="data.js?v=be44ff86"></script><script src="app.js?v=e43f630d"></script>
 </body></html>

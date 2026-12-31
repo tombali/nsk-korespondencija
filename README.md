@@ -4,8 +4,9 @@
 
 An interactive network of letters, based on the "Korespondencija" (correspondence) catalogue cards of the National and University Library in Zagreb ([stari.nsk.hr](http://stari.nsk.hr/ruk/?yearid=4&language=)). It shows who wrote to whom, how many letters, when, and the shelfmark they are kept under.
 
-- 17,073 cards, 21,270 records, 14,674 people, editorial boards and institutions
+- 17,073 cards, 21,270 records, 14,579 people, editorial boards and institutions
 - graph and list views, name search, selection by type and number of connections
+- adjustable appearance of the graph: spread, circle size, names, line strength, an optional star with the ten best-connected on its points; circles can be moved with the mouse, and the settings are kept in the link
 - every record links to its original card on the library's site
 - interface in Croatian and English
 
