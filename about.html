@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>O podacima · Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css"></head><body>
+<title>O podacima · Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=9d666c0d"></head><body>
 <header>
   <a id="back" class="button" href="index.html">← Baza korespondencije u NSK</a>
   <div class="seg lang" role="group"><button id="l-hr" lang="hr" aria-label="Hrvatski">HR</button><button id="l-en" lang="en" aria-label="English">EN</button></div>
@@ -42,5 +42,5 @@ $('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
 const asked=new URLSearchParams(location.hash.slice(1)).get('l');
 language(asked==='en'?'en':'hr');
 </script>
-<script src="data.js" defer onload="for(const x of document.querySelectorAll('.built'))x.textContent=KORESPONDENCIJA.built"></script>
+<script src="data.js?v=91857d22" defer onload="for(const x of document.querySelectorAll('.built'))x.textContent=KORESPONDENCIJA.built"></script>
 </body></html>
