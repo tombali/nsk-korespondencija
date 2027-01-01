@@ -291,8 +291,9 @@ function pager(total){const last=Math.ceil(total/PAGE)-1,p=S.page,nums=[...new S
 function table(){const box=$('#table');const rows=[...deg.keys()].filter(i=>deg[i]).map(i=>({i,deg:deg[i],sent:0,got:0,a:9999,b:0})),by=new Map(rows.map(r=>[r.i,r]));
  for(const p of pairs.values()){by.get(p.a).sent+=p.n;by.get(p.b).got+=p.n;for(const x of p.list){const e=D.entries[x];if(e[Y1]&&!(e[FLAGS]&F.date))for(const j of[p.a,p.b]){const r=by.get(j);r.a=Math.min(r.a,e[Y1]);r.b=Math.max(r.b,e[Y2]||e[Y1])}}}
  S.page=Math.max(0,Math.min(S.page,Math.ceil(rows.length/PAGE)-1));
- const k=S.tsort;rows.sort((x,y)=>k==='name'?D.people[x.i][NAME].localeCompare(D.people[y.i][NAME],'hr'):k==='a'?x.a-y.a:y[k]-x[k]||x.i-y.i);
- const th=(key,label,cls='')=>el('th',{className:cls,ariaSort:S.tsort===key?(key==='name'||key==='a'?'ascending':'descending'):'none'},key?el('button',{textContent:label+(S.tsort===key?' ↓':''),onclick:()=>{S.tsort=key;S.page=0;table()}}):label);
+ const k=S.tsort,turn=S.tturn?-1:1,up=(k==='name'||k==='a')!==!!S.tturn;   // names and years start upwards, numbers downwards; a second click turns the order round
+ rows.sort((x,y)=>k==='name'?turn*D.people[x.i][NAME].localeCompare(D.people[y.i][NAME],'hr'):k==='a'?!x.b-!y.b||turn*(x.a-y.a)||x.i-y.i:turn*(y[k]-x[k])||x.i-y.i);   // without a year always last
+ const th=(key,label,cls='')=>el('th',{className:cls,ariaSort:k===key?up?'ascending':'descending':'none'},key?el('button',{textContent:label+(k===key?up?' ↑':' ↓':''),onclick:()=>{S.tturn=k===key&&!S.tturn;S.tsort=key;S.page=0;table()}}):label);
  box.replaceChildren(el('table',{},el('thead',{},el('tr',{},th('name',t('nm')),th('',t('kind'),'hide'),th('deg',t('contacts'),'n'),th('sent',t('sent'),'n'),th('got',t('received'),'n'),th('a',t('years'),'hide'))),
   el('tbody',{},...(PHONE.matches?rows.slice(0,S.tshown):rows.slice(S.page*PAGE,(S.page+1)*PAGE)).map(r=>el('tr',{},el('td',{},el('button',{onclick:()=>go(r.i)},listed(r.i),tag(r.i))),el('td',{className:'soft hide',textContent:t('type'+D.people[r.i][TYPE])}),...[r.deg,r.sent,r.got].map(n=>el('td',{className:'n',textContent:num(n)})),el('td',{className:'soft hide',textContent:r.b?r.a===r.b?r.a:`${r.a}–${r.b}`:''}))))));
  if(left())box.prepend(el('p',{className:'small note'},left().trim()+' ',el('button',{style:'padding:2px 8px',textContent:t('allOn'),onclick:()=>switchOn(true)})));
@@ -329,9 +330,9 @@ function read(){const h=new URLSearchParams(location.hash.slice(1));if(T[h.get('
 $('#home').onclick=()=>{view('graph');home()};$('#v-graph').onclick=()=>{view('graph');write()};$('#v-list').onclick=()=>{view('list');write()};if(WITH_CHARTS)$('#v-charts').onclick=()=>{view('charts');write()};
 $('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
 for(const c of document.querySelectorAll('[data-type]'))c.onchange=()=>{S.types[+c.dataset.type]=+c.checked;refresh()};$('#least').oninput=e=>{S.least=STEPS[+e.target.value];hover=null;layout()};
-// pointing at the button shows the text; a click keeps it open, which is the only way on a touch screen
+// pointing at the button (or reaching it with the keyboard) shows the text; only a tap on a touch screen opens and closes it
 const info=on=>{$('#caption').classList.toggle('open',on);$('#b-info').setAttribute('aria-expanded',String(on))};
-$('#b-info').onclick=()=>info(!$('#caption').classList.contains('open'));
+$('#b-info').onclick=()=>{if(!matchMedia('(hover:hover)').matches)info(!$('#caption').classList.contains('open'))};
 // on a desktop the open legend is a column on the left (the class "side"), on a phone a drawer from the top
 const legend=on=>{$('#legend-body').hidden=!on;$('#stage').classList.toggle('side',on);$('#b-legend').setAttribute('aria-expanded',String(on))};legend(innerWidth>=1100||!PHONE.matches&&!location.hash.includes('p='));
 $('#b-legend').onclick=()=>{const same=fitted===[cam.k,cam.x,cam.y].join(),x=canvas.getBoundingClientRect().left;legend($('#legend-body').hidden);if(!PHONE.matches){size();if(same&&!moving)fit();else cam.x+=x-canvas.getBoundingClientRect().left;draw()}if(PHONE.matches&&S.focus>=0&&!$('#legend-body').hidden)low(true)};   // no room for two open drawers

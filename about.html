@@ -17,6 +17,7 @@
   <p>Veze kod kojih nije sigurno o kojoj je osobi riječ iscrtkane su, a mogu se isključiti u legendi. Kad se prikazuju samo osobe s više veza, one koje tada nemaju poveznicu ni s kim izdvojene su u zasebnom krugu, a iz daljine se crtaju samo veze s više pisama. Raspored i razmaci u grafu služe preglednosti i nemaju značenje. Osobe s oznakom „samo prezime” na kartici nemaju ime, ali nitko drugi u katalogu nema to prezime. Oznaka [?] stoji uz nesiguran broj, godinu ili signaturu, a nesigurni brojevi ne ulaze u zbrojeve.</p>
   <p>Ista prepiska može biti zapisana na karticama obiju osoba. Prikazane su obje, ali se u zbroju računa samo jednom.</p>
   <p>Provjerite karticu prije navođenja podataka.</p>
+  <p>Svi podaci mogu se preuzeti u ZIP-u kao <a href="data/nsk-korespondencija.sqlite.zip" download>SQLite</a> (2,3 MB) ili <a href="data/nsk-korespondencija.json.zip" download>JSON</a> (1,7 MB). Smiju se slobodno koristiti uz navođenje izvora, pod licencijom <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Opis tablica i primjeri upita nalaze se <a href="https://github.com/tombali/nsk-korespondencija#data" target="_blank" rel="noopener">na GitHubu</a> (na engleskom).</p>
   <p class="small soft">Podaci od <span class="built"></span> · D3.js (ISC)</p>
 </article>
 <article lang="en">
@@ -31,6 +32,7 @@
   <p>Connections where it is not certain which person is meant are dashed, and can be switched off in the legend. When only people with more connections are shown, those left without a link to anyone are set apart in a circle of their own, and from afar only connections with more letters are drawn. Positions and distances in the graph are chosen for legibility and have no meaning. People marked "surname only" have no given name on the card, but nobody else in the catalogue has that surname. [?] marks an uncertain number, year or shelfmark; uncertain numbers are left out of totals.</p>
   <p>The same correspondence can be recorded on the cards of both people. Both are shown, but the total counts them once.</p>
   <p>Check the card before citing anything.</p>
+  <p>All the data can be downloaded as a zipped <a href="data/nsk-korespondencija.sqlite.zip" download>SQLite</a> (2.3 MB) or <a href="data/nsk-korespondencija.json.zip" download>JSON</a> file (1.7 MB). It is free to use with credit, under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licence. The tables and example queries are described <a href="https://github.com/tombali/nsk-korespondencija#data" target="_blank" rel="noopener">on GitHub</a>.</p>
   <p class="small soft">Data of <span class="built"></span> · D3.js (ISC)</p>
 </article>
 <script>
@@ -44,5 +46,5 @@ $('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
 const asked=new URLSearchParams(location.hash.slice(1)).get('l');
 language(asked==='en'?'en':'hr');
 </script>
-<script src="data.js?v=149224a0" defer onload="for(const x of document.querySelectorAll('.built'))x.textContent=KORESPONDENCIJA.built"></script>
+<script src="data.js?v=1647f2a5" defer onload="for(const x of document.querySelectorAll('.built'))x.textContent=KORESPONDENCIJA.built"></script>
 </body></html>
