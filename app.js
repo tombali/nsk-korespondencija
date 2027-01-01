@@ -11,13 +11,13 @@ const TOUCH=matchMedia('(hover: none)').matches;
 const STEPS=[0,1,5,10,20,50,100];   // the slider in the legend: people with more connections than this
 const MANY=400;   // above this, people with one connection are set in rings around it instead of being simulated
 // the appearance sliders: spread, size of circles, names, lines; step 3 is the usual look. "i=4323" in the address, with an s at the end for the star
-const LOOK=['spread','size','names','strength'],SPREAD=[.6,.8,1,1.5,2.2],SIZE=[.15,.5,1,1.6,2.4],STRONG=[.35,.6,1,1.5,2.3];
+const LOOK=['spread','size','names','strength'],SPREAD=[.6,.8,1,1.6,2.5],SIZE=[.15,.5,1,1.6,2.4],STRONG=[.35,.6,1,1.5,2.3];
 const POINTS=10;   // the star: so many best-connected people stand on its points
 const NAMES=[[1e9,0],[7,300],[3.5,600],[2,1500],[0,3000]];   // the smallest circle on the screen that gets a name, and how many names are tried
 
 // ---------------------------------------------------------------- texts
 const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',charts:'Vizualizacije',decade:d=>`${d}.–${d+9}.`,about:'O podacima',fit:'Poništi zumiranje',
- legend:'Legenda i filtri',least:'Osobe prema broju veza',leastAll:'sve',leastOver:n=>`više od ${n}`,type0:'Osoba',type1:'Uredništvo',type2:'Ustanova ili skupina',type3:'Nerazvrstano',unsure:'Uključi nesigurne veze',lines:'Prikaži linije',look:'Izgled',star:'Najpovezaniji na vrhovima zvijezde',spread:'Razmak',size:'Veličina krugova',names:'Imena',strength:'Jačina linija',steps:['najmanje','manje','uobičajeno','više','najviše'],reset:'Vrati izgled',arrow:'Strelica ide od pošiljatelja prema primatelju. U gustom grafu strelice i crtkane linije vide se tek izbliza ili kad pokažete na nekoga. Veći krug znači više veza.',
+ legend:'Legenda i filtri',least:'Osobe prema broju veza',leastAll:'sve',leastOver:n=>`više od ${n}`,type0:'Osoba',type1:'Uredništvo',type2:'Ustanova ili skupina',type3:'Nerazvrstano',unsure:'Uključi nesigurne veze',lines:'Prikaži linije',look:'Izgled',spread:'Razmak',size:'Veličina krugova',names:'Imena',strength:'Jačina linija',steps:['najmanje','manje','uobičajeno','više','najviše'],reset:'Vrati izgled',arrow:'Strelica ide od pošiljatelja prema primatelju. U gustom grafu strelice i crtkane linije vide se tek izbliza ili kad pokažete na nekoga. Veći krug znači više veza.',
  search:'Traži osobu ili ustanovu',none:'Nema rezultata',contacts:'veza',sent:'poslano',received:'primljeno',letters:'pisama',info:'O ovom prikazu',drawer:'Smanji ili proširi',pages:'Stranice popisa',page:'Stranica',prev:'Prethodna',next:'Sljedeća',range:(a,b,n)=>`${a}–${b} od ${n}`,zoomin:'Povećaj',zoomout:'Umanji',canvas:'Graf dopisivanja. Isti podaci dostupni su u prikazu Popis.',
  overview:n=>`Sve osobe i ustanove s poznatim dopisnikom (${n}). Približite prikaz za više imena ili odaberite nekoga za sve njegove veze.`,over:(k,n)=>`Osobe i ustanove s više od ${k} ${k===1?"veze":"veza"} (${n}). Odaberite nekoga za njegove veze.`,lone:n=>`Bez poveznice u ovom prikazu (${n})`,alone:n=>` Bez poveznice: ${n}, jer njihovi dopisnici imaju premalo veza da bi bili prikazani; izdvojeni su u krugu sa strane.`,far:n=>` Iz daljine se vide samo veze s najmanje ${n} pisama, a ostale kad približite prikaz ili ${TOUCH?'odaberete nekoga':'pokazivačem prijeđete preko nekoga'}.`,
  focus:(n,c)=>`${n}: sve veze (${c}).`,part:(n,c,all)=>`${n}: ${c} od ${all} veza.`,off:x=>` Isključeno u legendi: ${x}.`,offUnsure:'nesigurne veze',allOn:'Uključi sve',hiddenType:n=>`${n} zapisa je skriveno jer su neke vrste isključene u legendi.`,
@@ -26,7 +26,7 @@ const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',charts
  unknown:'Nepoznati ili razni dopisnici',summaryLine:'Zbirni zapis',unread:'Nečitljivo',hiddenHere:n=>`${n} nesigurnih zapisa je skriveno.`,showThem:'Prikaži ih',noEntries:'Nema zapisa uz trenutačne filtre.',years:'Godine',nm:'Ime',kind:'Vrsta',namesake:'Više osoba u katalogu ima ovo ime.',
  undated:'bez datuma',noCount:'broj nečitljiv',sig:'sign.',bare:'samo prezime',bareNote:'Na kartici je samo prezime, bez imena. Nitko drugi u katalogu nema to prezime.',unsureNote:'nesigurno ime',both:'Ista prepiska može biti zapisana na karticama obiju osoba. Prikazane su obje, ali se u zbroju računa samo jednom.'},
 en:{title:'Database of Correspondence at the NSK',graph:'Graph',list:'List',charts:'Charts',decade:d=>`${d}–${d+9}`,about:'About the data',fit:'Reset zoom',
- legend:'Legend and filters',least:'People by number of connections',leastAll:'all',leastOver:n=>`more than ${n}`,type0:'Person',type1:'Editorial board',type2:'Institution or group',type3:'Unclassified',unsure:'Include uncertain connections',lines:'Show lines',look:'Appearance',star:'Best connected on the points of a star',spread:'Spread',size:'Circle size',names:'Names',strength:'Line strength',steps:['least','less','usual','more','most'],reset:'Reset appearance',arrow:'Arrows run from sender to recipient. In a dense graph, arrows and dashes appear only up close or when you point at someone. A larger circle means more connections.',
+ legend:'Legend and filters',least:'People by number of connections',leastAll:'all',leastOver:n=>`more than ${n}`,type0:'Person',type1:'Editorial board',type2:'Institution or group',type3:'Unclassified',unsure:'Include uncertain connections',lines:'Show lines',look:'Appearance',spread:'Spread',size:'Circle size',names:'Names',strength:'Line strength',steps:['least','less','usual','more','most'],reset:'Reset appearance',arrow:'Arrows run from sender to recipient. In a dense graph, arrows and dashes appear only up close or when you point at someone. A larger circle means more connections.',
  search:'Find a person or institution',none:'No results',contacts:'connections',sent:'sent',received:'received',letters:'letters',info:'About this view',drawer:'Shrink or expand',pages:'Pages of the list',page:'Page',prev:'Previous',next:'Next',range:(a,b,n)=>`${a}–${b} of ${n}`,zoomin:'Zoom in',zoomout:'Zoom out',canvas:'Graph of the correspondence. The same data is available in the List view.',
  overview:n=>`All people and institutions with a known correspondent (${n}). Zoom in for more names, or choose one to see all their connections.`,over:(k,n)=>`People and institutions with more than ${k} ${k===1?"connection":"connections"} (${n}). Choose one to see their connections.`,lone:n=>`Without a link in this view (${n})`,alone:n=>` Without a link: ${n}, because their correspondents have too few connections to be shown; they are set apart in a circle.`,far:n=>` From afar, only connections of ${n} or more letters are drawn; the others appear when you zoom in or ${TOUCH?'choose someone':'point at someone'}.`,
  focus:(n,c)=>`${n}: all connections (${c}).`,part:(n,c,all)=>`${n}: ${c} of ${all} connections.`,off:x=>` Switched off in the legend: ${x}.`,offUnsure:'uncertain connections',allOn:'Switch all on',hiddenType:n=>`${n} records are hidden because some types are switched off in the legend.`,
@@ -66,7 +66,7 @@ const everyone=i=>{const o=new Set(mine[i].map(x=>D.entries[x]).filter(e=>e[KIND
 function choose(){let set,cap;const k=S.least,over=i=>deg[i]>k;
  if(S.mode==='focus'){set=new Set([S.focus,...[...adj[S.focus].keys()].filter(over)]);const c=set.size-1,all=everyone(S.focus);cap=c<all?t('part')(pretty(S.focus),num(c),num(all))+left():t('focus')(pretty(S.focus),num(c))}
  else{set=new Set([...deg.keys()].filter(over));const alone=[...set].filter(i=>![...adj[i].keys()].some(j=>set.has(j))).length;cap=k?t('over')(k,num(set.size))+(alone&&S.lines?t('alone')(num(alone)):''):t('overview')(num(set.size));const l=[];for(const p of pairs.values())if(set.has(p.a)&&set.has(p.b))l.push(p.n);big=fewest(l);if(big&&S.lines)cap+=t('far')(big);cap+=left()}
- $('#caption').textContent=cap;$('.least').hidden=$('#i-star').parentElement.hidden=S.mode==='focus';
+ $('#caption').textContent=cap;$('.least').hidden=S.mode==='focus';
  const word=k?t('leastOver')(k):t('leastAll');$('#least-now').textContent=`${word} (${num(deg.filter(d=>d>k).length)})`;$('#least').setAttribute('aria-valuetext',word);
  $('#ticks').replaceChildren(...STEPS.map(x=>el('span',{className:x===k?'on':'',textContent:x?'>'+x:t('leastAll')})));
  return set}
@@ -75,7 +75,8 @@ const step=n=>S.look[n]-1,usual=()=>!S.star&&S.look.every(x=>x===3),spread=()=>S
 // people with a single connection in this view go in rings around it; "room" is the radius their rings take up
 function rings(){const n1=new Map(nodes.map(n=>[n,[]]));for(const l of links){n1.get(l.source).push(l.target);n1.get(l.target).push(l.source)}
  for(const n of nodes){const other=new Set(n1.get(n));if(other.size!==1||n.i===S.focus||n.q>7.1)continue;const[h]=other;if(!h.hub)(h.leaves=h.leaves||[]).push(n),n.hub=h}}
-function seats(wide,same){for(const n of nodes){n.room=n.r;if(!n.leaves)continue;const most=same?0:2*Math.max(...n.leaves.map(f=>f.r))+1.5,gap=Math.max(14*wide,most);let q=n.r+Math.max(11*wide,most*.8),k=0;while(k<n.leaves.length){const c=Math.min(n.leaves.length-k,Math.floor(2*Math.PI*q/gap));for(let j=0;j<c;j++){const f=n.leaves[k+j],a=2*Math.PI*j/c;f.dx=q*Math.cos(a);f.dy=q*Math.sin(a)}k+=c;n.room=q+Math.max(6,most/2);q+=gap}}}
+// the rings grow less than the distances between people, so that a wider graph gets empty space between them
+function seats(wide,same){if(wide>1)wide=Math.sqrt(wide);for(const n of nodes){n.room=n.r;if(!n.leaves)continue;const most=same?0:2*Math.max(...n.leaves.map(f=>f.r))+1.5,gap=Math.max(14*wide,most);let q=n.r+Math.max(11*wide,most*.8),k=0;while(k<n.leaves.length){const c=Math.min(n.leaves.length-k,Math.floor(2*Math.PI*q/gap));for(let j=0;j<c;j++){const f=n.leaves[k+j],a=2*Math.PI*j/c;f.dx=q*Math.cos(a);f.dy=q*Math.sin(a)}k+=c;n.room=q+Math.max(6,most/2);q+=gap}}}
 // from the places the simulation found (bx, by) to those on the screen, by the sliders and with the circles moved by hand (pin).
 // It always starts from the same places, so the same settings give the same picture. "settled": also push apart what would overlap
 let core=[],arranged='';
@@ -172,12 +173,14 @@ function grip(){let y=null,moved=false;const b=el('button',{className:'grip',typ
  b.onpointerup=b.onpointercancel=()=>{y=null};b.onclick=()=>{if(!moved)low(!$('#panel').classList.contains('low'));moved=false};return b}
 // the group of those without a link: its middle and size, not counting circles moved out of it by hand
 function group(){const l=rest.filter(n=>!n.pin);if(!l.length)return null;let a=0,b=0;for(const n of l){a+=n.x/l.length;b+=n.y/l.length}return[a,b,Math.max(...l.map(n=>Math.hypot(n.x-a,n.y-b)+n.r))]}
-function fit(){const r=canvas.getBoundingClientRect();if(!nodes.length||!r.width)return;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const n of nodes){a=Math.min(a,n.x-n.r);b=Math.max(b,n.x+n.r);c=Math.min(c,n.y-n.r);d=Math.max(d,n.y+n.r)}
- const some=S.mode==='overview'&&S.least>0,g=some&&rest.length?group():null;if(g){b=Math.max(b,g[0]+g[2]);c=Math.min(c,g[1]-g[2])}   // room for the names at the sides and the heading of those without a link
+function fit(){const r=canvas.getBoundingClientRect();if(!nodes.length||!r.width)return;let a=1e9,b=-1e9,c=1e9,d=-1e9;const wide=spread();
+ // the zoom is the one at which the graph fits with the usual spread: a wider graph reaches over the edges of the window, or it would only look like one with smaller circles
+ for(const n of nodes){if(wide!==1&&n.hub)continue;const p=wide===1?n:n.pin||{x:n.bx,y:n.by},q=wide!==1&&n.leaves?n.room/Math.sqrt(Math.max(1,wide)):n.r;a=Math.min(a,p.x-q);b=Math.max(b,p.x+q);c=Math.min(c,p.y-q);d=Math.max(d,p.y+q)}
+ const some=S.mode==='overview'&&S.least>0,g=some&&rest.length?group()?.map(v=>v/wide):null;if(g){b=Math.max(b,g[0]+g[2]);c=Math.min(c,g[1]-g[2])}   // room for the names at the sides and the heading of those without a link
  const over=drawer(),h=over?Math.max(160,Math.min(r.height,innerHeight-over-r.top)):r.height;let k=Math.min(1.7,(r.width-(some&&!PHONE.matches?230:90))/(b-a),(h-(over?50:100)-(g?24:0))/(d-c));
  // on a phone the whole graph would be too small for any name: it fills the height, at zoom .2 or more, and its sides are off the screen
  if(PHONE.matches&&S.mode==='overview'&&nodes.length>MANY)k=Math.max(k,(h-24)/(d-c),.2);
- cam={k,x:r.width/2-k*(a+b)/2,y:h/2+(g?12:0)-k*(c+d)/2};fitk=k;fitted=[cam.k,cam.x,cam.y].join()}
+ cam={k,x:r.width/2-k*wide*(a+b)/2,y:h/2+(g?12:0)-k*wide*(c+d)/2};fitk=k;fitted=[cam.k,cam.x,cam.y].join()}
 
 // ---------------------------------------------------------------- drawing
 const curve=l=>{const{source:s,target:e}=l,dx=e.x-s.x,dy=e.y-s.y;return[(s.x+e.x)/2-dy*.14,(s.y+e.y)/2+dx*.14]};
@@ -188,7 +191,7 @@ const LINES_FROM=.6,BIG=10;   // below this zoom, about where the smallest circl
 const CLEAR=220;   // with part of the people: from afar no more than about so many lines, the strongest
 let big=0,fitk=1;   // from how many letters a line is drawn from afar; the zoom at which everything fits
 const fewest=l=>l.length>DENSE?BIG:l.length<=CLEAR?0:[2,3,5,10,20,50].find(x=>l.filter(n=>n>=x).length<=CLEAR)||50;
-function onlyBig(){return S.mode==='overview'&&big>0&&cam.k*Math.max(1,spread())<(links.length>DENSE&&!S.least?LINES_FROM:Math.max(LINES_FROM,fitk*Math.max(1,spread())*1.6))}
+function onlyBig(){return S.mode==='overview'&&big>0&&cam.k<(links.length>DENSE&&!S.least?LINES_FROM:Math.max(LINES_FROM,fitk*1.6))}
 function draw(){const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.setTransform(d*cam.k,0,0,d*cam.k,d*cam.x,d*cam.y);
  const hot=hover&&hover.i!==undefined?hover:null,lit=new Set(hot?[hot.i,...adj[hot.i].keys()]:[]);
  const[x0,y0]=world(0,0),[x1,y1]=world(w,h),inView=l=>{const a=l.source,b=l.target,m=.14*(Math.abs(a.x-b.x)+Math.abs(a.y-b.y));return Math.max(a.x,b.x)+m>x0&&Math.min(a.x,b.x)-m<x1&&Math.max(a.y,b.y)+m>y0&&Math.min(a.y,b.y)-m<y1};
@@ -204,7 +207,7 @@ function draw(){const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d;c
   ctx.setLineDash(l.p.sure?[]:[5,5]);ctx.beginPath();ctx.moveTo(...begin);const m=[l.source.x+(c[0]-l.source.x)*stop,l.source.y+(c[1]-l.source.y)*stop];ctx.quadraticCurveTo(...m,...back);ctx.stroke();ctx.setLineDash([]);
   const an=Math.atan2(tip[1]-back[1],tip[0]-back[0]);ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(tip[0]-head*Math.cos(an-.42),tip[1]-head*Math.sin(an-.42));ctx.lineTo(tip[0]-head*Math.cos(an+.42),tip[1]-head*Math.sin(an+.42));ctx.fill()}
  // the group of those without a link: a faint disc, and what it is
- const g=group();let title=null;if(g){const q=g[2]+14/cam.k;ctx.globalAlpha=1;ctx.fillStyle='#ffffff0b';ctx.beginPath();ctx.arc(g[0],g[1],q,0,7);ctx.fill();title=[g[0]*cam.k+cam.x,(g[1]-q)*cam.k+cam.y-8]}
+ const g=group();let title=null;if(g){const q=g[2]+14/cam.k;ctx.globalAlpha=1;ctx.fillStyle='#ffffff0b';ctx.beginPath();ctx.arc(g[0],g[1],q,0,7);ctx.fill();if(g[0]+q>x0&&g[0]-q<x1)title=[g[0]*cam.k+cam.x,(g[1]-q)*cam.k+cam.y-8]}
  const off=n=>hot&&!lit.has(n.i),dimmed=.25;
  const near=nodes.filter(n=>n.x+n.r*1.2>x0&&n.x-n.r*1.2<x1&&n.y+n.r*1.2>y0&&n.y-n.r*1.2<y1),crowd=near.length>DENSE;
  if(crowd)for(const dim of hot?[true,false]:[false])for(let ty=0;ty<4;ty++){ctx.globalAlpha=dim?dimmed:1;ctx.fillStyle=COL[ty];ctx.beginPath();for(const n of near)if(D.people[n.i][TYPE]===ty&&!!off(n)===dim)trace(n,n.r);ctx.fill()}
@@ -217,7 +220,7 @@ function draw(){const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d;c
   free=(b,n,over)=>!cells(b).some(q=>boxes.get(q)?.some(o=>o[4]!==n&&!(o[5]&&over>=o[5])&&b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])),sides=S.mode==='overview';
  if(sides)for(const n of near){if(!S.least&&n.q<=12)continue;const x=n.x*cam.k+cam.x,y=n.y*cam.k+cam.y,R=n.r*cam.k*.9;if(R>1.5)put([x-R,y-R,x+R,y+R],n,n.q<=12?1:2)}   // with part of the people a name looks for a free side
  if(title){const s=t('lone')(num(rest.length));ctx.font='12px "Segoe UI",system-ui,sans-serif';const m=ctx.measureText(s).width/2,x=Math.max(m+4,Math.min(w-m-4,title[0]));ctx.globalAlpha=1;ctx.lineWidth=3.5;ctx.strokeStyle='#191919';ctx.strokeText(s,x,title[1]);ctx.fillStyle='#a8a8a8';ctx.fillText(s,x,title[1]);put([x-m,title[1]-12,x+m,title[1]+4],title)}
- for(const n of order){let x=n.x*cam.k+cam.x,y=(n.y+n.r)*cam.k+cam.y+14;if(x<-60||y<-20||x>w+60||y>h+30)continue;const main=n===hot||n.i===S.focus;if(!main&&(S.look[2]===1||(many||S.look[2]<3)&&!(hot&&lit.has(n.i))&&!(tried<60&&S.look[2]>2)&&n.q*cam.k*Math.max(1,spread())<smallest))continue;if(!main&&++tried>tries)break;let fs=main?14:n.q>12?13:12;ctx.font=(main?'600 ':'')+fs+'px "Segoe UI",system-ui,sans-serif';
+ for(const n of order){let x=n.x*cam.k+cam.x,y=(n.y+n.r)*cam.k+cam.y+14;if(x<-60||y<-20||x>w+60||y>h+30)continue;const main=n===hot||n.i===S.focus;if(!main&&(S.look[2]===1||(many||S.look[2]<3)&&!(hot&&lit.has(n.i))&&!(tried<60&&S.look[2]>2)&&n.q*cam.k*Math.sqrt(Math.max(1,spread()))<smallest))continue;if(!main&&++tried>tries)break;let fs=main?14:n.q>12?13:12;ctx.font=(main?'600 ':'')+fs+'px "Segoe UI",system-ui,sans-serif';
   let s=pretty(n.i);if(s.length>30)s=s.slice(0,29)+'…';if(D.people[n.i][BARE])s+=` (${t('bare')})`;let tw=ctx.measureText(s).width/2+3,fit=[0,0];
   // a name is left out only when other names take every place around its circle; it covers other circles only when it must, small ones first
   if(!main){const R=n.r*cam.k,look=f=>{const near=[[0,0],[0,-2*R-f-13],[tw+R+3,-R-9],[-tw-R-3,-R-9]],diag=.7*R+tw+2,all=sides?[...near,[diag,-.25*R-4],[-diag,-.25*R-4],[diag,-1.75*R-14],[-diag,-1.75*R-14]]:[[0,0]],box=([dx,dy])=>[x+dx-tw,y+dy-f,x+dx+tw,y+dy+4];
@@ -312,7 +315,8 @@ Q.oninput=find;Q.onblur=()=>{H.hidden=true};Q.onfocus=()=>{if(Q.value)find()};
 Q.onkeydown=e=>{if(e.key==='Enter'&&hits.length){take(hits[sel]);e.preventDefault()}else if(e.key==='Escape')H.hidden=true;else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%(hits.length||1);[...H.children].forEach((c,n)=>c.setAttribute('aria-selected',String(n===sel)));Q.setAttribute('aria-activedescendant','h'+sel)}};
 
 // ---------------------------------------------------------------- navigation
-const write=(same)=>{const h=new URLSearchParams();if(S.view==='list')h.set('v','popis');if(S.view==='charts'){h.set('v','vizualizacije');h.set('g',S.chart);chartAddress(h)}if(S.focus>=0)h.set('p',D.people[S.focus][KEY]);if(!usual())h.set('i',S.look.join('')+(S.star?'s':''));h.set('l',S.lang);const s='#'+h;if(location.hash!==s)history[same?'replaceState':'pushState']({own:1},'',s)};
+function more(h){}   // layouts.js adds the arrangement of the graph
+const write=(same)=>{const h=new URLSearchParams();if(S.view==='list')h.set('v','popis');if(S.view==='charts'){h.set('v','vizualizacije');h.set('g',S.chart);chartAddress(h)}if(S.focus>=0)h.set('p',D.people[S.focus][KEY]);if(!usual())h.set('i',S.look.join('')+(S.star?'s':''));more(h);h.set('l',S.lang);const s='#'+h;if(location.hash!==s)history[same?'replaceState':'pushState']({own:1},'',s)};
 // a person is opened with all connections, so the slider goes to "all"; the overview gets its own step back
 const slider=k=>{S.least=k;$('#least').value=STEPS.indexOf(k)};
 function choosePerson(i){if(S.mode==='overview')S.before=S.least;S.mode='focus';S.focus=i;slider(0);$('#panel').classList.remove('low');if(PHONE.matches)legend(false)}
@@ -343,10 +347,10 @@ PHONE.onchange=()=>{if(S.view==='list')table()};
 onresize=()=>{const d=devicePixelRatio||1;if(S.view==='graph'&&(Math.abs(canvas.width-canvas.clientWidth*d)>1||Math.abs(canvas.height-canvas.clientHeight*d)>1)){size();fit();draw()}};onpopstate=e=>{const own=e.state&&e.state.own;if(!own)lookOf();read();words();looks();view(S.view);layout();panel();if(own&&(!usual()||/[#&]i=/.test(location.hash)))write(true);else history.replaceState({own:1},'')};   // Back does not undo the appearance
 // ---------------------------------------------------------------- appearance
 function lookOf(){const i=new URLSearchParams(location.hash.slice(1)).get('i')||'';const m=/^([1-5]{4})(s?)$/.exec(i);S.look=m?[...m[1]].map(Number):[3,3,3,3];S.star=!!(m&&m[2])}
-function looks(){LOOK.forEach((k,n)=>{const e=$('#i-'+k);e.value=S.look[n];e.setAttribute('aria-valuetext',e.title=t('steps')[step(n)])});$('#i-star').checked=S.star;$('#i-strength').disabled=!S.lines;$('#i-reset').hidden=usual()&&!nodes.some(n=>n.pin)&&![...drawn.values()].some(o=>o.version===version&&o.nodes.some(n=>n.pin))}
+function looks(){LOOK.forEach((k,n)=>{const e=$('#i-'+k);e.value=S.look[n];e.setAttribute('aria-valuetext',e.title=t('steps')[step(n)])});$('#i-strength').disabled=!S.lines;$('#i-reset').hidden=S.look.every(x=>x===3)&&!nodes.some(n=>n.pin)&&![...drawn.values()].some(o=>o.version===version&&o.nodes.some(n=>n.pin))}
 // what fits the window goes on fitting it; somebody who has zoomed in keeps the zoom and the middle of the window
 function restyle(wide,settled){if(arrive)arrive();const c=canvas.getBoundingClientRect(),f=spread()/wide,whole=fitted===[cam.k,cam.x,cam.y].join();if(!moving&&!whole&&f!==1){cam.x=c.width/2-(c.width/2-cam.x)*f;cam.y=c.height/2-(c.height/2-cam.y)*f}arrange(settled);if(saved&&saved.nodes===nodes){saved.look=arranged;saved.stale=!settled}if(whole&&!moving)fit();draw();looks()}
 LOOK.forEach((k,n)=>{const e=$('#i-'+k);e.oninput=()=>{const w=spread();S.look[n]=+e.value;if(n<2)restyle(w,false);else{draw();looks()}};e.onchange=()=>{if(n<2)restyle(spread(),true);write(true)}});
-$('#i-star').onchange=e=>{S.star=e.target.checked;hover=null;layout();looks();write(true)};
-$('#i-reset').onclick=()=>{const w=spread(),was=S.star;S.star=false;S.look=[3,3,3,3];for(const n of nodes)delete n.pin;for(const o of drawn.values()){for(const n of o.nodes)delete n.pin;o.stale=true}if(was&&S.mode==='overview'){layout();looks()}else restyle(w,true);write(true);$('#i-spread').focus()};
-lookOf();read();words();looks();history.replaceState({own:1},'');$('#legend').hidden=false;$('#loading').remove();refilter();size();view(S.view);layout();panel();
+$('#i-reset').onclick=()=>{const w=spread();S.look=[3,3,3,3];for(const n of nodes)delete n.pin;for(const o of drawn.values()){for(const n of o.nodes)delete n.pin;o.stale=true}restyle(w,true);write(true);$('#i-spread').focus()};
+// once all scripts are there, as layouts.js replaces some of the functions above
+document.addEventListener('DOMContentLoaded',()=>{lookOf();read();words();looks();history.replaceState({own:1},'');$('#legend').hidden=false;$('#loading').remove();refilter();size();view(S.view);layout();panel();});

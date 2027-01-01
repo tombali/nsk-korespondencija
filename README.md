@@ -8,7 +8,8 @@ A database, searchable list and interactive network of letters, based on the "Ko
 - **database:** all the data to download as zipped SQLite and JSON, under CC BY 4.0 ([more below](#data))
 - **searchable list:** people and institutions with their letters, name search
 - **interactive network:** a graph of who wrote to whom, with selection by type and number of connections
-- adjustable appearance of the graph: spread, circle size, names, line strength, an optional star with the ten best-connected on its points; circles can be moved with the mouse, and the settings are kept in the link
+- four arrangements of the graph: usual, star with the ten best-connected on its points, circles around a person, and by time
+- adjustable appearance of the graph: spread, circle size, names, line strength; circles can be moved with the mouse, and the settings are kept in the link
 - every record links to its original card on the library's site
 - interface in Croatian and English
 
@@ -31,7 +32,7 @@ This is not an official site of the library.
 
 | File | Contents |
 |---|---|
-| `index.html`, `style.css`, `app.js` | the page |
+| `index.html`, `style.css`, `app.js`, `layouts.js` | the page; `layouts.js` holds the further arrangements of the graph |
 | `about.html` | about the data |
 | `data.js` | the data, generated from the card database; do not edit by hand |
 | `positions.js` | where people stand in the graph, worked out beforehand so that it opens at once; generated, do not edit by hand |

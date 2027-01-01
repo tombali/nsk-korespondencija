@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=fea22ef1"></head><body>
+<title>Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=0c80f967"></head><body>
 <header>
   <h1><button id="home" data-t="title"></button></h1>
   <div class="search"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div>
@@ -8,6 +8,7 @@
   <a id="b-about" class="button" href="about.html" data-t="about"></a>
   <div class="lang" role="group"><button id="l-hr" type="button" lang="hr" aria-label="Hrvatski" title="Hrvatski">HR</button><button id="l-en" type="button" lang="en" aria-label="English" title="English">EN</button></div>
 </header>
+<div id="kinds" hidden></div>
 <main>
   <section id="stage">
     <canvas id="c" tabindex="0"></canvas><p id="loading" role="status"></p><script>document.getElementById("loading").textContent=/[#&]l=en/.test(location.hash)?"Loading…":"Učitavanje…"</script>
@@ -23,7 +24,6 @@
       <label><input type="checkbox" id="unsure" checked autocomplete="off"><i class="dash"></i><span data-t="unsure"></span></label>
       <div class="least"><label for="least" data-t="least"></label><output id="least-now" for="least"></output><input id="least" type="range" min="0" max="6" step="1" value="0" autocomplete="off"><div id="ticks" aria-hidden="true"></div></div>
       <div id="look" role="group" aria-labelledby="look-name"><p id="look-name" data-t="look"></p>
-        <label class="star"><input id="i-star" type="checkbox" autocomplete="off"><span data-t="star"></span></label>
         <label><span data-t="spread"></span><input id="i-spread" type="range" min="1" max="5" step="1" value="3" autocomplete="off"></label>
         <label><span data-t="size"></span><input id="i-size" type="range" min="1" max="5" step="1" value="3" autocomplete="off"></label>
         <label><span data-t="names"></span><input id="i-names" type="range" min="1" max="5" step="1" value="3" autocomplete="off"></label>
@@ -36,5 +36,5 @@
   <aside id="panel" aria-live="polite" hidden></aside>
 </main>
 <noscript>Za ovu stranicu potreban je JavaScript. This page needs JavaScript.</noscript>
-<script src="lib/d3-force.js?v=e57b788a"></script><script src="data.js?v=1647f2a5"></script><script src="positions.js?v=d1fae24e"></script><script src="app.js?v=fa5752d4"></script>
+<script src="lib/d3-force.js?v=e57b788a"></script><script src="data.js?v=1647f2a5"></script><script src="positions.js?v=122d0207"></script><script src="app.js?v=a182d7a4"></script><script src="layouts.js?v=2d1964d3"></script>
 </body></html>
