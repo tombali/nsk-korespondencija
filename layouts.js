@@ -130,7 +130,8 @@ function guard(){blocks=[];const w=spread(),put=(x,y,a,b)=>blocks.push([x-a,y-b,
  for(const n of nodes){const R=n.r*cam.k;if(R>8)put(X(n.x),Y(n.y),R*.85,R*.72)}
  if(S.r==='krugovi')for(const[r,n]of S.rings.slice(1))if(r)put(cam.x,cam.y-r*w*cam.k,52,10);
  if(S.r==='vrijeme')put(canvas.clientWidth/2,12,canvas.clientWidth,12)}
-tip=function(x,y){old.tip(x,y);if(!own()||!hover||hover.i===undefined)return;const b=$('#tip');if(hover.hidden&&hover.hidden.length)b.append(el('div',{className:'soft',textContent:t('hiddenHere')(num(hover.hidden.length))}));if(S.r==='vrijeme'&&middle(hover.i)!==null)b.append(el('div',{className:'soft',textContent:t('year')(Math.round(middle(hover.i)))}))};
+tip=function(x,y){old.tip(x,y);if(S.r!=='vrijeme'){$('#tip').hidden=true;return}   // the small box is only for the arrangement by time
+ if(!own()||!hover||hover.i===undefined)return;const b=$('#tip');if(hover.hidden&&hover.hidden.length)b.append(el('div',{className:'soft',textContent:t('hiddenHere')(num(hover.hidden.length))}));if(S.r==='vrijeme'&&middle(hover.i)!==null)b.append(el('div',{className:'soft',textContent:t('year')(Math.round(middle(hover.i)))}))};
 // "by time" starts at more than one connection; the other arrangements get their own step of the slider back
 function kind(r){if(r===S.r)return;const least=S.mode==='overview'?S.least:S.before,put=k=>{if(S.mode==='overview')slider(k);else S.before=k};if(r==='vrijeme'){L.least=least;put(Math.max(1,least))}else if(S.r==='vrijeme')put(L.least);S.r=r;L.open.clear()}
 read=function(){old.read();const h=new URLSearchParams(location.hash.slice(1)),r=h.get('r')||'';S.star=/^[1-5]{4}s$/.test(h.get('i')||'');kind(['vrijeme','krugovi'].includes(r)?r:'');L.centre=byKey.get(h.get('c'))??-1;bar()};
