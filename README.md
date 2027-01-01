@@ -2,6 +2,8 @@
 
 **Website: https://tombali.github.io/nsk-korespondencija/**
 
+**Article about the process and challenges:** [AI and Humanities: Turning 17,073 Index Cards into a Database and Interactive Graph](https://ister.substack.com/p/ai-and-humanities-turning-17073-index)
+
 A database, searchable list and interactive network of letters, based on the "Korespondencija" (correspondence) card catalogue of the National and University Library in Zagreb ([stari.nsk.hr](http://stari.nsk.hr/ruk/?yearid=4&language=)). See who wrote to whom, when and how often, and the shelfmark the letters are kept under.
 
 - 17,073 cards, 21,270 records, 14,567 people, editorial boards and institutions
