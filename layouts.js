@@ -7,12 +7,12 @@ const KINDS=['','zvijezda','krugovi','vrijeme'];S.r='';   // the star is the usu
 const kindNow=()=>S.r||(S.star?'zvijezda':'');
 Object.assign(T.hr,{r_:'Uobičajeno',r_zvijezda:'Zvijezda',s_zvijezda:'Deset najpovezanijih na vrhovima, ostali između onih s kojima su se dopisivali. Pokažite na vrh: brojevi kažu koliko dopisnika dijeli s ostalima.',shared:n=>`zajednički: ${n}`,r_vrijeme:'Kroz vrijeme',r_krugovi:'Krugovi oko osobe',arrangement:'Raspored grafa',
  s_vrijeme:'Osobe su poredane slijeva nadesno po srednjoj godini svojih pisama.',s_krugovi:'U sredini je odabrana osoba, oko nje njezini dopisnici, pa njihovi. Kliknite nekoga ili ga potražite.',
- hiddenHere:n=>`Nije prikazano: ${n}. Kliknite broj da ih otvorite.`,year:y=>`srednja godina: ${y}`,noYear:n=>`Bez pouzdane godine (${n})`,ring:(k,n)=>`${k}. krug: ${n}`,
+ hiddenHere:n=>`Nije prikazano: ${n}. Kliknite broj da ih otvorite.`,shownHere:n=>`Otvoreno: ${n}. Kliknite − da ih ponovno sklopite u broj.`,year:y=>`srednja godina: ${y}`,noYear:n=>`Bez pouzdane godine (${n})`,ring:(k,n)=>`${k}. krug: ${n}`,
  c_vrijeme:(a,b,c)=>`Prikazano: ${a}. Računaju se samo pouzdano datirani zapisi. Visina ne znači ništa, osim što su povezani bliže. Bez pouzdane godine: ${c}, izdvojeni sa strane. Ostali (${b}) imaju premalo veza. Razdoblje prije 1780. stisnuto je.`,
  c_krugovi:(n,s,h,f,o)=>`${n}. Prikazano: ${s}. U brojevima na krugovima, jer ne vode dalje: ${h}. Dalje od trećeg kruga: ${f}. Nepovezano s tom osobom: ${o}. Svatko visi o onome s kim ima najviše pisama u krugu bliže sredini.`});
 Object.assign(T.en,{r_:'Usual',r_zvijezda:'Star',s_zvijezda:'The ten best connected on the points, the others between those they wrote with. Point at one: the numbers say how many correspondents it shares with the others.',shared:n=>`shared: ${n}`,r_vrijeme:'By time',r_krugovi:'Circles around a person',arrangement:'Arrangement of the graph',
  s_vrijeme:'People stand from left to right by the middle year of their letters.',s_krugovi:'The chosen person is in the middle, their correspondents around them, then theirs. Click or search for somebody.',
- hiddenHere:n=>`Not shown: ${n}. Click the number to open them.`,year:y=>`middle year: ${y}`,noYear:n=>`Without a reliable year (${n})`,ring:(k,n)=>`Circle ${k}: ${n}`,
+ hiddenHere:n=>`Not shown: ${n}. Click the number to open them.`,shownHere:n=>`Shown: ${n}. Click − to fold them back into the number.`,year:y=>`middle year: ${y}`,noYear:n=>`Without a reliable year (${n})`,ring:(k,n)=>`Circle ${k}: ${n}`,
  c_vrijeme:(a,b,c)=>`Shown: ${a}. Only reliably dated records count. Height means nothing, except that connected people are closer. Without a reliable year: ${c}, set apart. The others (${b}) have too few connections. The time before 1780 is squeezed.`,
  c_krugovi:(n,s,h,f,o)=>`${n}. Shown: ${s}. In the numbers on the circles, because they lead no further: ${h}. Beyond the third circle: ${f}. Not connected with this person: ${o}. Everybody hangs on the one with whom they have most letters in the circle nearer the middle.`});
 const old={choose,layout,arrange,draw,tip,read,words,view,lone:{hr:T.hr.lone,en:T.en.lone}};
@@ -97,7 +97,7 @@ function under(){const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d,
  ctx.restore()}
 const years2=()=>{const per=YEAR*spread()*cam.k,every=[1,2,5,10,20,50].find(k=>k*per>44)||100,l=[];for(let y=1500;y<SQUEEZE;y+=[10,20,50,100].find(k=>k*EARLY_YEAR*spread()*cam.k>44)||200)l.push(y);l.push(SQUEEZE);for(let y=Math.ceil((SQUEEZE+1)/every)*every;y<1980;y+=every)l.push(y);return l};
 function over(){const d=devicePixelRatio||1,w=canvas.width/d;ctx.save();ctx.setTransform(d,0,0,d,0,0);ctx.globalAlpha=1;ctx.textAlign='center';badges=[];
- if(S.r!=='vrijeme')for(const n of nodes){if(!n.count)continue;const x=n.x*cam.k+cam.x,y=n.y*cam.k+cam.y,R=n.r*cam.k;if(x<-R||y<-R||x>w+R||y>canvas.height/d+R)continue;const shut=!n.hidden.length,s=shut?'×':num(n.count);ctx.globalAlpha=hover&&hover.i!==undefined&&hover!==n&&!adj[hover.i].has(n.i)?.3:1;
+ if(S.r!=='vrijeme')for(const n of nodes){if(!n.count)continue;const x=n.x*cam.k+cam.x,y=n.y*cam.k+cam.y,R=n.r*cam.k;if(x<-R||y<-R||x>w+R||y>canvas.height/d+R)continue;const shut=!n.hidden.length,s=shut?'−':num(n.count);ctx.globalAlpha=hover&&hover.i!==undefined&&hover!==n&&!adj[hover.i].has(n.i)?.3:1;
   if(!shut&&R>4.5){ctx.strokeStyle='#cfe4fb';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,R+2,0,7);ctx.stroke()}
   const fs=Math.min(14,Math.max(10,R*.6));ctx.font=font(fs,'600');const half=ctx.measureText(s).width/2+5;if(half>R*1.05+1&&!shut)continue;
   ctx.fillStyle='#10263c';ctx.beginPath();ctx.roundRect(x-half,y-fs*.68,half*2,fs*1.36,fs*.68);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(s,x,y+fs*.36);badges.push([x-half,y-fs*.7,x+half,y+fs*.7,n])}
@@ -130,7 +130,10 @@ function guard(){blocks=[];const w=spread(),put=(x,y,a,b)=>blocks.push([x-a,y-b,
  for(const n of nodes){const R=n.r*cam.k;if(R>8)put(X(n.x),Y(n.y),R*.85,R*.72)}
  if(S.r==='krugovi')for(const[r,n]of S.rings.slice(1))if(r)put(cam.x,cam.y-r*w*cam.k,52,10);
  if(S.r==='vrijeme')put(canvas.clientWidth/2,12,canvas.clientWidth,12)}
-tip=function(x,y){old.tip(x,y);if(S.r!=='vrijeme'){$('#tip').hidden=true;return}   // the small box is only for the arrangement by time
+// the small box is only for the arrangement by time; in the others only over a number or "−" on a circle, to say what a click does
+tip=function(x,y){old.tip(x,y);if(S.r!=='vrijeme'){const b=$('#tip'),q=own()&&badges.find(c=>x>=c[0]-3&&x<=c[2]+3&&y>=c[1]-3&&y<=c[3]+3);if(!q){b.hidden=true;return}const n=q[4];
+  b.replaceChildren(el('strong',{},pretty(n.i)),el('div',{className:'soft',textContent:n.hidden.length?t('hiddenHere')(num(n.hidden.length)):t('shownHere')(num(n.count))}));b.hidden=false;
+  const r=$('#stage').getBoundingClientRect();b.style.left=Math.min(x+canvas.offsetLeft+14,r.width-b.offsetWidth-8)+'px';b.style.top=Math.max(6,Math.min(y+canvas.offsetTop+14,r.height-b.offsetHeight-8))+'px';return}
  if(!own()||!hover||hover.i===undefined)return;const b=$('#tip');if(hover.hidden&&hover.hidden.length)b.append(el('div',{className:'soft',textContent:t('hiddenHere')(num(hover.hidden.length))}));if(S.r==='vrijeme'&&middle(hover.i)!==null)b.append(el('div',{className:'soft',textContent:t('year')(Math.round(middle(hover.i)))}))};
 // "by time" starts at more than one connection; the other arrangements get their own step of the slider back
 function kind(r){if(r===S.r)return;const least=S.mode==='overview'?S.least:S.before,put=k=>{if(S.mode==='overview')slider(k);else S.before=k};if(r==='vrijeme'){L.least=least;put(Math.max(1,least))}else if(S.r==='vrijeme')put(L.least);S.r=r;L.open.clear()}
