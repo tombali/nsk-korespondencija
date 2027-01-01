@@ -148,3 +148,7 @@ for row in con.execute("SELECT sender, count, date, url FROM letters WHERE recip
 The licence does not cover the library's scans, which are not in this repository.
 
 **Code:** GNU General Public License v3 ([LICENSE](LICENSE)). `lib/d3-force.js` has its own licence ([lib/LICENSE.txt](lib/LICENSE.txt)).
+
+## Support
+
+This project is free, but it is not without cost. If you would like to support it, please consider becoming a paid subscriber at [ister.substack.com](https://ister.substack.com/).
