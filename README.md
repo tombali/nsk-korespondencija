@@ -15,9 +15,6 @@ A database, searchable list and interactive network of letters, based on the "Ko
 ![The whole graph as a star: circles are people, squares institutions and diamonds editorial boards](images/graph.webp)
 *The whole graph in the star arrangement, with the ten best-connected on its points: everyone with a known correspondent. From this distance only connections of at least 10 letters are drawn.*
 
-![The graph with the connections of Elza Kučera highlighted](images/elza-kucera.webp)
-*The connections of Elza Kučera.*
-
 ![The page of Vatroslav Jagić: legend and filters on the left, his connections in the middle, his letters on the right](images/vatroslav-jagic.webp)
 *Vatroslav Jagić with the legend open and his letters listed: correspondent, number of letters, years, shelfmark and a link to the original card. The years are those on the cards, not the years of his life.*
 
@@ -26,6 +23,9 @@ A database, searchable list and interactive network of letters, based on the "Ko
 **Reliability:** the cards were read by software (Tesseract), unclear ones were also read by Claude, and some were reviewed by a person. In a check of 100 random finished cards, 97 were fully right; the data has been corrected further since then. Connections with an uncertain name are dashed and can be switched off in the legend. People marked "surname only" have no given name on the card, but nobody else in the catalogue has that surname. For some people the name is not given on the card, but was completed or corrected from books and other sources. Such names are inferred, not read from the card. Descriptions of people and institutions (occupation, place and the like) are taken from the cards. An uncertain number, year or shelfmark is marked [?]. The same correspondence can be recorded on the cards of both people. Both are shown, but the total counts them once. **Only the original card is authoritative: check it before citing anything.**
 
 This is not an official site of the library.
+
+![The graph with the connections of Elza Kučera highlighted](images/elza-kucera.webp)
+*The connections of Elza Kučera.*
 
 ## Files
 
