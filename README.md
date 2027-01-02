@@ -6,7 +6,7 @@
 
 A database, searchable list and interactive network of letters, based on the "Korespondencija" (correspondence) card catalogue of the National and University Library in Zagreb ([stari.nsk.hr](http://stari.nsk.hr/ruk/?yearid=4&language=)). See who wrote to whom, when and how often, and the shelfmark the letters are kept under.
 
-- 17,073 cards, 21,270 records, 14,567 people, editorial boards and institutions
+- 17,073 cards, 21,270 records, 14,531 people, editorial boards and institutions
 - **database:** all the data to download as zipped SQLite and JSON, under CC BY 4.0 ([more below](#data))
 - **searchable list:** people and institutions with their letters, name search
 - **interactive network:** a graph of who wrote to whom, with selection by type and number of connections
