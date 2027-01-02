@@ -39,7 +39,7 @@ function settle(sim,ticks,take,quick){if(quick){sim.tick(ticks);take(true);retur
  const next=()=>{const end=performance.now()+110;do{sim.tick();done++}while(done<ticks&&performance.now()<end);take(done>=ticks);if(moving)fit();if(done<ticks)running=requestAnimationFrame(next);else moving=false;draw()};next()}
 const show=past=>{fit();if(past.size)glide(past);else draw()};
 function layout2(){if(arrive)arrive();cancelAnimationFrame(running);moving=false;const past=new Map(nodes.map(n=>[n.i,[n.x*cam.k+cam.x,n.y*cam.k+cam.y,n.r*cam.k]]));
- if($('#panel').hidden&&S.focus>=0&&innerWidth<1100)legend(false);$('#panel').hidden=S.focus<0;size();
+ if($('#panel').hidden&&S.focus>=0&&!WIDE.matches)legend(false);$('#panel').hidden=S.focus<0;size();
  if(S.r==='vrijeme'&&!S.least)slider(1);   // one connection places nobody in time better than their only correspondent does
  if(S.r==='krugovi')L.centre=S.focus>=0?S.focus:L.centre>=0&&deg[L.centre]?L.centre:everybody().reduce((a,b)=>deg[b]>deg[a]?b:a,0);
  choose();saved=null;whole=false;rest=[];hover=null;at=new Map();nodes=[];links=[];

@@ -14,6 +14,7 @@ A database, searchable list and interactive network of letters, based on the "Ko
 - adjustable appearance of the graph: spread, circle size, names, line strength; circles can be moved with the mouse, and the settings are kept in the link
 - every record links to its original card on the library's site
 - interface in Croatian and English
+- dark or light theme
 
 ![The whole graph as a star: circles are people, squares institutions and diamonds editorial boards](images/graph.webp)
 *The whole graph in the star arrangement, with the ten best-connected on its points: everyone with a known correspondent. From this distance only connections of at least 10 letters are drawn.*

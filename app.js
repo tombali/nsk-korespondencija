@@ -11,6 +11,7 @@ const PAINT={dark:{bg:'#191919',ink:'#efefef',soft:'#a8a8a8',line:'#8d8d8d',disc
  light:{bg:'#fff',ink:'#191919',soft:'#595959',line:'#5c5c5c',disc:'#0000000b',focus:'#191919',grid:'#e3e3e3',squeeze:'#888',ring:'#d9d9d9',tag:'#aaa',label:'#333',band:'#f4f4f4',badge:'#10263c',badgeInk:'#fff',badgeRing:'#10263c',share:'#e6f0fc',shareEdge:'#338ced',shareInk:'#10263c'}};
 let paint=PAINT[document.documentElement.dataset.theme==='light'?'light':'dark'];
 const PHONE=matchMedia('(max-width:820px)');   // as in style.css: the side panel is a drawer at the bottom
+const WIDE=matchMedia('(min-width:1100px)');   // as in style.css: room for the legend and a person's panel beside the graph (not innerWidth, which is rounded)
 const TOUCH=matchMedia('(hover: none)').matches;
 const STEPS=[0,1,5,10,20,50,100];   // the slider in the legend: people with more connections than this
 const MANY=400;   // above this, people with one connection are set in rings around it instead of being simulated
@@ -147,7 +148,7 @@ function ready(bodies,ties){const at=typeof PLACES==='undefined'||MAKING?null:PL
  return true}
 const MAKING=new URLSearchParams(location.search).has('positions');   // build_positions.py wants them worked out anew
 function layout(){if(arrive)arrive();cancelAnimationFrame(running);moving=false;const old=S.mode==='overview'&&nodes.length?new Map(nodes.map(n=>[n.i,[n.x*cam.k+cam.x,n.y*cam.k+cam.y,n.r*cam.k]])):new Map();if(nodes.length&&(whole||!homes))homes=new Map(nodes.map(n=>[n.i,[n.x,n.y]]));
- if($('#panel').hidden&&S.focus>=0&&innerWidth<1100)legend(false);   // no room for two columns beside the graph
+ if($('#panel').hidden&&S.focus>=0&&!WIDE.matches)legend(false);   // no room for two columns beside the graph
  $('#panel').hidden=S.focus<0;size();const set=choose();
  const had=S.mode==='overview'&&drawn.get(S.least+'|'+S.star);if(had&&had.version===version){saved=had;({nodes,links,at,core,whole,rest}=saved);if(saved.stale||saved.look!==S.look.slice(0,2).join()){arrange(true);saved.stale=false;saved.look=arranged}fit();glide(old);return}
  whole=S.mode==='overview'&&!S.least&&!S.star;rest=[];
@@ -346,7 +347,7 @@ for(const c of document.querySelectorAll('[data-type]'))c.onchange=()=>{S.types[
 const info=on=>{$('#caption').classList.toggle('open',on);$('#b-info').setAttribute('aria-expanded',String(on))};
 $('#b-info').onclick=()=>{if(!matchMedia('(hover:hover)').matches)info(!$('#caption').classList.contains('open'))};
 // on a desktop the open legend is a column on the left (the class "side"), on a phone a drawer from the top
-const legend=on=>{$('#legend-body').hidden=!on;$('#stage').classList.toggle('side',on);$('#b-legend').setAttribute('aria-expanded',String(on))};legend(innerWidth>=1100||!PHONE.matches&&!location.hash.includes('p='));
+const legend=on=>{$('#legend-body').hidden=!on;$('#stage').classList.toggle('side',on);$('#b-legend').setAttribute('aria-expanded',String(on))};legend(WIDE.matches||!PHONE.matches&&!location.hash.includes('p='));
 $('#b-legend').onclick=()=>{const same=fitted===[cam.k,cam.x,cam.y].join(),x=canvas.getBoundingClientRect().left;legend($('#legend-body').hidden);if(!PHONE.matches){size();if(same&&!moving)fit();else cam.x+=x-canvas.getBoundingClientRect().left;draw()}if(PHONE.matches&&S.focus>=0&&!$('#legend-body').hidden)low(true)};   // no room for two open drawers
 $('#lines').onchange=e=>{S.lines=e.target.checked;hover=null;choose();draw();looks()};   // the person pointed at keeps their lines
 $('#unsure').onchange=e=>{S.unsure=e.target.checked;refresh()};
