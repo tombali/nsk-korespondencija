@@ -164,10 +164,12 @@ function layout(){if(arrive)arrive();cancelAnimationFrame(running);moving=false;
  let done=0;moving=true;const kept=S.mode==='overview'&&{version,least:S.least,star:S.star,nodes,links,at,core};
  const next=()=>{const end=performance.now()+80;do{sim.tick();done++}while(done<ticks&&performance.now()<end);take(done>=ticks);if(moving)fit();if(done<ticks)running=requestAnimationFrame(next);else{moving=false;if(kept)keep(kept)}draw()};next()}
 function size(){const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;return r}
-// on a phone: how much of the window the drawer covers, and making it small (only the name) or large
+// on a phone the drawer with a person covers the whole screen; small, only the name stays at the bottom (PEEK pixels, as in style.css).
+// The graph is always fitted into the part above the name, where it is seen once the drawer is made small
 const PEEK=92;let fitted='';
-const drawer=()=>{const P=$('#panel');return !PHONE.matches||P.hidden?0:P.classList.contains('low')?PEEK:P.offsetHeight};
-function low(on){const same=fitted===[cam.k,cam.x,cam.y].join();$('#panel').classList.toggle('low',on);if(!on&&PHONE.matches)legend(false);const g=$('#panel .grip');if(g)g.setAttribute('aria-expanded',String(!on));if(same&&S.view==='graph'){fit();draw()}}
+const drawer=()=>PHONE.matches&&!$('#panel').hidden?PEEK:0;
+function low(on){$('#panel').classList.toggle('low',on);if(!on&&PHONE.matches)legend(false);const g=$('#panel .grip');if(g)g.setAttribute('aria-expanded',String(!on))}
+$('#panel').addEventListener('click',e=>{if(PHONE.matches&&$('#panel').classList.contains('low')&&!e.target.closest('.grip,.x'))low(false)});   // small, a tap on the name opens it again
 function grip(){let y=null,moved=false;const b=el('button',{className:'grip',type:'button',ariaLabel:t('drawer'),ariaExpanded:String(!$('#panel').classList.contains('low'))});
  b.onpointerdown=e=>{y=e.clientY;moved=false;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(y!==null&&Math.abs(e.clientY-y)>24){low(e.clientY>y);y=null;moved=true}};
  b.onpointerup=b.onpointercancel=()=>{y=null};b.onclick=()=>{if(!moved)low(!$('#panel').classList.contains('low'));moved=false};return b}
@@ -246,7 +248,7 @@ canvas.onpointerdown=e=>{info(false);if(PHONE.matches&&!$('#legend-body').hidden
 canvas.onpointermove=e=>{const p=pos(e),o=ptr.get(e.pointerId);if(!o){const h=pick(...p);if(h!==hover){hover=h;canvas.classList.toggle('hit',!!h);draw()}tip(...p);return}
  const dx=p[0]-o[0],dy=p[1]-o[1];ptr.set(e.pointerId,p);if(ptr.size===2){const[a,b]=[...ptr.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(q/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=q;moved=99;return}
  moved+=Math.abs(dx)+Math.abs(dy);if(moved<5)return;if(held&&held.i!==undefined&&e.pointerType==='mouse'){for(const n of[held,...(held.leaves||[])]){n.x+=dx/cam.k;n.y+=dy/cam.k}pin(held)}else{moving=false;cam.x+=dx;cam.y+=dy}$('#tip').hidden=true;draw()};
-canvas.onpointerup=canvas.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0;if(e.type==='pointerup'&&moved<5&&held){if(held.i!==undefined)go(held.i);else go(held.p.a)}else if(held&&held.pin)looks();held=null};
+canvas.onpointerup=canvas.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0;if(e.type==='pointerup'&&moved<5&&held){if(held.i!==undefined)go(held.i,true);else go(held.p.a,true)}else if(held&&held.pin)looks();held=null};
 canvas.onpointerleave=()=>{if(hover){hover=null;draw()}$('#tip').hidden=true};
 function zoom(f,x,y){if(arrive)arrive();moving=false;const k=Math.max(.03,Math.min(6,cam.k*f));cam.x=x-(x-cam.x)*k/cam.k;cam.y=y-(y-cam.y)*k/cam.k;cam.k=k;draw()}
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014),...pos(e))},{passive:false});
@@ -319,9 +321,10 @@ function more(h){}   // layouts.js adds the arrangement of the graph
 const write=(same)=>{const h=new URLSearchParams();if(S.view==='list')h.set('v','popis');if(S.view==='charts'){h.set('v','vizualizacije');h.set('g',S.chart);chartAddress(h)}if(S.focus>=0)h.set('p',D.people[S.focus][KEY]);if(!usual())h.set('i',S.look.join('')+(S.star?'s':''));more(h);h.set('l',S.lang);const s='#'+h;if(location.hash!==s)history[same?'replaceState':'pushState']({own:1},'',s)};
 // a person is opened with all connections, so the slider goes to "all"; the overview gets its own step back
 const slider=k=>{S.least=k;$('#least').value=STEPS.indexOf(k)};
-function choosePerson(i){if(S.mode==='overview')S.before=S.least;S.mode='focus';S.focus=i;slider(0);$('#panel').classList.remove('low');if(PHONE.matches)legend(false)}
+// "keep": on a phone a drawer made small stays small when somebody is chosen in the graph, which then shows them, or by Back
+function choosePerson(i,keep){if(S.mode==='overview')S.before=S.least;S.mode='focus';S.focus=i;slider(0);const P=$('#panel');if(!keep||P.hidden)P.classList.remove('low');if(PHONE.matches)legend(false)}
 function overview(){if(S.mode==='focus')slider(S.before);S.mode='overview';S.focus=-1}
-function go(i){S.shown=80;choosePerson(i);if(PHONE.matches&&S.view==='graph')scrollTo(0,0);hover=null;$('#tip').hidden=true;layout();panel();write();$('#panel').scrollTop=0}
+function go(i,keep){S.shown=80;choosePerson(i,keep);if(PHONE.matches&&S.view==='graph')scrollTo(0,0);hover=null;$('#tip').hidden=true;layout();panel();write();$('#panel').scrollTop=0}
 function home(){overview();hover=null;$('#tip').hidden=true;layout();panel();write()}
 function view(v){S.view=v;title();if(WITH_CHARTS)$('#viz').hidden=v!=='charts';$('#stage').hidden=v!=='graph';$('#table').hidden=v!=='list';for(const b of['graph','list',...WITH_CHARTS?['charts']:[]]){$('#v-'+b).classList.toggle('on',v===b);$('#v-'+b).setAttribute('aria-current',v===b?'page':'false')}if(v==='graph'){size();fit();draw()}else beside()}
 // the list or the charts, whichever is open
@@ -330,7 +333,7 @@ function refresh(){refilter();layout();panel();beside()}
 const title=()=>{document.title=(S.view==='graph'?'':t(S.view)+' · ')+t('title')};
 function words(){document.documentElement.lang=S.lang;$('#b-about').href='about.html#l='+S.lang;title();for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);Q.placeholder=t('search');Q.setAttribute('aria-label',t('search'));canvas.setAttribute('aria-label',t('canvas'));canvas.setAttribute('role','img');$('#b-info').ariaLabel=t('info');$('#z-in').ariaLabel=t('zoomin');$('#z-out').ariaLabel=t('zoomout');for(const l of['hr','en']){$('#l-'+l).classList.toggle('on',S.lang===l);$('#l-'+l).setAttribute('aria-pressed',String(S.lang===l))}}
 function language(l){S.lang=l;words();$('#caption').textContent='';choose();panel();beside();looks();write()}
-function read(){const h=new URLSearchParams(location.hash.slice(1));if(T[h.get('l')])S.lang=h.get('l');S.view={popis:'list',vizualizacije:WITH_CHARTS&&'charts'}[h.get('v')]||'graph';if(WITH_CHARTS&&CHART[h.get('g')]){S.chart=h.get('g');chartRead(h)}const i=byKey.get(h.get('p'));if(i!==undefined)choosePerson(i);else overview()}
+function read(){const h=new URLSearchParams(location.hash.slice(1));if(T[h.get('l')])S.lang=h.get('l');S.view={popis:'list',vizualizacije:WITH_CHARTS&&'charts'}[h.get('v')]||'graph';if(WITH_CHARTS&&CHART[h.get('g')]){S.chart=h.get('g');chartRead(h)}const i=byKey.get(h.get('p'));if(i!==undefined)choosePerson(i,true);else overview()}
 $('#home').onclick=()=>{view('graph');home()};$('#v-graph').onclick=()=>{view('graph');write()};$('#v-list').onclick=()=>{view('list');write()};if(WITH_CHARTS)$('#v-charts').onclick=()=>{view('charts');write()};
 $('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
 for(const c of document.querySelectorAll('[data-type]'))c.onchange=()=>{S.types[+c.dataset.type]=+c.checked;refresh()};$('#least').oninput=e=>{S.least=STEPS[+e.target.value];hover=null;layout()};
