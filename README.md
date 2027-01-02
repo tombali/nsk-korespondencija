@@ -34,7 +34,7 @@ This is not an official site of the library.
 
 | File | Contents |
 |---|---|
-| `index.html`, `style.css`, `app.js`, `layouts.js` | the page; `layouts.js` holds the further arrangements of the graph |
+| `index.html`, `style.css`, `app.js`, `layouts.js`, `theme.js` | the page; `layouts.js` holds the further arrangements of the graph, `theme.js` the dark or light theme chosen with the switch (dark unless light was chosen; remembered in the browser) |
 | `about.html` | about the data |
 | `data.js` | the data, generated from the card database; do not edit by hand |
 | `positions.js` | where people stand in the graph, worked out beforehand so that it opens at once; generated, do not edit by hand |

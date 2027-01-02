@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>O podacima · Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=f8b0286f"></head><body>
+<title>O podacima · Baza korespondencije u NSK</title><link rel="stylesheet" href="style.css?v=a952f916"><script src="theme.js?v=35e6f196"></script></head><body>
 <header>
   <a id="back" class="button" href="index.html">← Baza korespondencije u NSK</a>
-  <div class="lang" role="group"><button id="l-hr" type="button" lang="hr" aria-label="Hrvatski" title="Hrvatski">HR</button><button id="l-en" type="button" lang="en" aria-label="English" title="English">EN</button></div>
+  <div class="prefs"><div class="lang" role="group"><button id="l-hr" type="button" lang="hr" aria-label="Hrvatski" title="Hrvatski">HR</button><button id="l-en" type="button" lang="en" aria-label="English" title="English">EN</button></div>
+  <button id="theme" class="theme" type="button" role="switch" aria-checked="false" aria-label="Svijetla tema" title="Svijetla tema"><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.82 2.12A6 6 0 1 0 13.88 9.18 5 5 0 0 1 6.82 2.12z"/></svg><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3.05 3.05l1.27 1.27M11.68 11.68l1.27 1.27M3.05 12.95l1.27-1.27M11.68 4.32l1.27-1.27"/></svg></button></div>
 </header>
 <article lang="hr">
   <h2>O podacima</h2>
@@ -44,6 +45,7 @@
 const $=s=>document.querySelector(s);
 function language(l){document.documentElement.lang=l;for(const a of document.querySelectorAll('article'))a.hidden=a.lang!==l;
  for(const x of['hr','en']){$('#l-'+x).classList.toggle('on',x===l);$('#l-'+x).setAttribute('aria-pressed',String(x===l))}
+ const th=$('#theme');th.title=l==='en'?'Light theme':'Svijetla tema';th.setAttribute('aria-label',th.title);
  $('#back').textContent=l==='en'?'← Database of Correspondence at the NSK':'← Baza korespondencije u NSK';$('#back').href='index.html#l='+l;
  document.title=$(`article[lang=${l}] h2`).textContent+(l==='en'?' · Database of Correspondence at the NSK':' · Baza korespondencije u NSK');history.replaceState(null,'','#l='+l)}
 $('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');

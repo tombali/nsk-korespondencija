@@ -91,23 +91,23 @@ function arrange2(settled){const wide=spread(),big=SIZE[step(1)];for(const n of 
 let badges=[];
 const font=(s,w='')=>`${w} ${s}px "Segoe UI",system-ui,sans-serif`;
 function under(){const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d,wide=spread();ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='destination-over';
- if(S.r==='vrijeme'){ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=1;for(const y of years2()){const x=scale(y)*wide*cam.k+cam.x;if(x<0||x>w)continue;ctx.strokeStyle=y===SQUEEZE?'#777':'#2e2e2e';ctx.setLineDash(y===SQUEEZE?[4,4]:[]);ctx.beginPath();ctx.moveTo(x,24);ctx.lineTo(x,h);ctx.stroke()}}
+ if(S.r==='vrijeme'){ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=1;for(const y of years2()){const x=scale(y)*wide*cam.k+cam.x;if(x<0||x>w)continue;ctx.strokeStyle=y===SQUEEZE?paint.squeeze:paint.grid;ctx.setLineDash(y===SQUEEZE?[4,4]:[]);ctx.beginPath();ctx.moveTo(x,24);ctx.lineTo(x,h);ctx.stroke()}}
  ctx.setTransform(d*cam.k,0,0,d*cam.k,d*cam.x,d*cam.y);
- if(S.r==='krugovi'){ctx.strokeStyle='#3a3a3a';ctx.lineWidth=1/cam.k;for(const[r]of S.rings.slice(1)){if(!r)continue;ctx.beginPath();ctx.arc(0,0,r*wide,0,7);ctx.stroke()}}
+ if(S.r==='krugovi'){ctx.strokeStyle=paint.ring;ctx.lineWidth=1/cam.k;for(const[r]of S.rings.slice(1)){if(!r)continue;ctx.beginPath();ctx.arc(0,0,r*wide,0,7);ctx.stroke()}}
  ctx.restore()}
 const years2=()=>{const per=YEAR*spread()*cam.k,every=[1,2,5,10,20,50].find(k=>k*per>44)||100,l=[];for(let y=1500;y<SQUEEZE;y+=[10,20,50,100].find(k=>k*EARLY_YEAR*spread()*cam.k>44)||200)l.push(y);l.push(SQUEEZE);for(let y=Math.ceil((SQUEEZE+1)/every)*every;y<1980;y+=every)l.push(y);return l};
 function over(){const d=devicePixelRatio||1,w=canvas.width/d;ctx.save();ctx.setTransform(d,0,0,d,0,0);ctx.globalAlpha=1;ctx.textAlign='center';badges=[];
  if(S.r!=='vrijeme')for(const n of nodes){if(!n.count)continue;const x=n.x*cam.k+cam.x,y=n.y*cam.k+cam.y,R=n.r*cam.k;if(x<-R||y<-R||x>w+R||y>canvas.height/d+R)continue;const shut=!n.hidden.length,s=shut?'−':num(n.count);ctx.globalAlpha=hover&&hover.i!==undefined&&hover!==n&&!adj[hover.i].has(n.i)?.3:1;
-  if(!shut&&R>4.5){ctx.strokeStyle='#cfe4fb';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,R+2,0,7);ctx.stroke()}
+  if(!shut&&R>4.5){ctx.strokeStyle=paint.badgeRing;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,R+2,0,7);ctx.stroke()}
   const fs=Math.min(14,Math.max(10,R*.6));ctx.font=font(fs,'600');const half=ctx.measureText(s).width/2+5;if(half>R*1.05+1&&!shut)continue;
-  ctx.fillStyle='#10263c';ctx.beginPath();ctx.roundRect(x-half,y-fs*.68,half*2,fs*1.36,fs*.68);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(s,x,y+fs*.36);badges.push([x-half,y-fs*.7,x+half,y+fs*.7,n])}
+  ctx.fillStyle=paint.badge;ctx.beginPath();ctx.roundRect(x-half,y-fs*.68,half*2,fs*1.36,fs*.68);ctx.fill();ctx.fillStyle=paint.badgeInk;ctx.fillText(s,x,y+fs*.36);badges.push([x-half,y-fs*.7,x+half,y+fs*.7,n])}
  ctx.globalAlpha=1;
  // a large circle never goes without its name: over small circles, or in its own middle, but not over another name or a number
  const has=new Set(written.map(b=>b[4]));for(const n of nodes){const R=n.r*cam.k;if(R<11||S.look[2]===1)continue;const s=pretty(n.i),x=n.x*cam.k+cam.x,y=n.y*cam.k+cam.y;if(has.has(s)||has.has(s.slice(0,29)+'…')||x<0||y<0||x>w||y>canvas.height/d)continue;ctx.font=font(13);const m=ctx.measureText(s).width/2;
   const spot=[...(n.count?[]:[[0,4]]),[0,R+14],[0,-R-6],[R+m+4,4],[-R-m-4,4]].map(([a,b])=>[x+a-m,y+b-11,x+a+m,y+b+3,s]).find(b=>![...written,...badges].some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]));if(!spot)continue;
-  written.push(spot);ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.strokeStyle='#191919';ctx.strokeText(s,(spot[0]+spot[2])/2,spot[3]-3);ctx.fillStyle='#efefef';ctx.fillText(s,(spot[0]+spot[2])/2,spot[3]-3)}
- if(S.r==='krugovi'){ctx.font=font(12);S.rings.forEach(([r,n],k)=>{if(!r)return;const y=cam.y-r*spread()*cam.k,s=t('ring')(k,num(n)),m=ctx.measureText(s).width/2+6;ctx.fillStyle='#191919';ctx.beginPath();ctx.roundRect(cam.x-m,y-9,2*m,18,9);ctx.fill();ctx.strokeStyle='#555';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#d8d8d8';ctx.fillText(s,cam.x,y+4)})}
- if(S.r==='vrijeme'){ctx.fillStyle='#212121';ctx.fillRect(0,0,w,24);ctx.font=font(12);ctx.fillStyle='#d8d8d8';let last=-99;for(const y of years2()){const x=scale(y)*spread()*cam.k+cam.x;if(x<18||x>w-(PHONE.matches?18:60)||x-last<38)continue;last=x;ctx.fillText(y,x,16)}}
+  written.push(spot);ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.strokeStyle=paint.bg;ctx.strokeText(s,(spot[0]+spot[2])/2,spot[3]-3);ctx.fillStyle=paint.ink;ctx.fillText(s,(spot[0]+spot[2])/2,spot[3]-3)}
+ if(S.r==='krugovi'){ctx.font=font(12);S.rings.forEach(([r,n],k)=>{if(!r)return;const y=cam.y-r*spread()*cam.k,s=t('ring')(k,num(n)),m=ctx.measureText(s).width/2+6;ctx.fillStyle=paint.bg;ctx.beginPath();ctx.roundRect(cam.x-m,y-9,2*m,18,9);ctx.fill();ctx.strokeStyle=paint.tag;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=paint.label;ctx.fillText(s,cam.x,y+4)})}
+ if(S.r==='vrijeme'){ctx.fillStyle=paint.band;ctx.fillRect(0,0,w,24);ctx.font=font(12);ctx.fillStyle=paint.label;let last=-99;for(const y of years2()){const x=scale(y)*spread()*cam.k+cam.x;if(x<18||x>w-(PHONE.matches?18:60)||x-last<38)continue;last=x;ctx.fillText(y,x,16)}}
  ctx.restore()}
 
 // ---------------------------------------------------------------- in place of the functions of app.js
@@ -124,7 +124,7 @@ function shares(){const on=S.star&&S.mode==='overview'&&hover&&hover.i!==undefin
  const own=new Set(points.l.filter(n=>n!==hover).map(n=>pretty(n.i))),f=ctx.fillText,z=ctx.strokeText;ctx.fillText=(s,x,y)=>{if(!own.has(s))f.call(ctx,s,x,y)};ctx.strokeText=(s,x,y)=>{if(!own.has(s))z.call(ctx,s,x,y)};try{old.draw()}finally{delete ctx.fillText;delete ctx.strokeText}
  const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d;ctx.save();ctx.setTransform(d,0,0,d,0,0);ctx.globalAlpha=1;ctx.textAlign='center';ctx.font=font(12,'600');
  for(const n of points.l){if(n===hover)continue;let k=0;for(const j of adj[hover.i].keys())k+=adj[n.i].has(j);const s=pretty(n.i)+' · '+t('shared')(num(k)),m=ctx.measureText(s).width/2+8,x=n.x*cam.k+cam.x,y=(n.y-n.r)*cam.k+cam.y-14;if(x<-m||x>w+m||y<-9||y>h+9)continue;
-  ctx.fillStyle='#10263c';ctx.strokeStyle='#338ced';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-m,y-10,2*m,20,10);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(s,x,y+4)}ctx.restore()}
+  ctx.fillStyle=paint.share;ctx.strokeStyle=paint.shareEdge;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-m,y-10,2*m,20,10);ctx.fill();ctx.stroke();ctx.fillStyle=paint.shareInk;ctx.fillText(s,x,y+4)}ctx.restore()}
 let blocks=[],written=[];   // where no name may stand; the names that were drawn
 function guard(){blocks=[];const w=spread(),put=(x,y,a,b)=>blocks.push([x-a,y-b,x+a,y+b]),X=x=>x*cam.k+cam.x,Y=y=>y*cam.k+cam.y;
  for(const n of nodes){const R=n.r*cam.k;if(R>8)put(X(n.x),Y(n.y),R*.85,R*.72)}

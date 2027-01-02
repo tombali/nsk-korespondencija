@@ -5,7 +5,11 @@ const D=window.KORESPONDENCIJA,$=s=>document.querySelector(s),N=D.people.length;
 const [KEY,NAME,SHOWN,TYPE,DESC,NAMESAKE,SPELL,BARE]=[0,1,2,3,4,5,6,7];
 const [KIND,A,B,COUNT,UNIT,Y1,Y2,DATE,SHELF,LET,IMG,FLAGS,TEXT]=[0,1,2,3,4,5,6,7,8,9,10,11,12];
 const F={unsure:1,count:2,date:4,shelf:8,received:16};
-const COL=['#338ced','#e76624','#00a888','#8a8a8a'];
+const COL=['#338ced','#e76624','#00a888','#8a8a8a'];   // the same in both themes
+// the colours drawn in the graph, in the dark and the light theme (theme.js); those of the page are in style.css and must agree with them
+const PAINT={dark:{bg:'#191919',ink:'#efefef',soft:'#a8a8a8',line:'#8d8d8d',disc:'#ffffff0b',focus:'#fff',grid:'#2e2e2e',squeeze:'#777',ring:'#3a3a3a',tag:'#555',label:'#d8d8d8',band:'#212121',badge:'#10263c',badgeInk:'#fff',badgeRing:'#cfe4fb',share:'#10263c',shareEdge:'#338ced',shareInk:'#fff'},
+ light:{bg:'#fff',ink:'#191919',soft:'#595959',line:'#5c5c5c',disc:'#0000000b',focus:'#191919',grid:'#e3e3e3',squeeze:'#888',ring:'#d9d9d9',tag:'#aaa',label:'#333',band:'#f4f4f4',badge:'#10263c',badgeInk:'#fff',badgeRing:'#10263c',share:'#e6f0fc',shareEdge:'#338ced',shareInk:'#10263c'}};
+let paint=PAINT[document.documentElement.dataset.theme==='light'?'light':'dark'];
 const PHONE=matchMedia('(max-width:820px)');   // as in style.css: the side panel is a drawer at the bottom
 const TOUCH=matchMedia('(hover: none)').matches;
 const STEPS=[0,1,5,10,20,50,100];   // the slider in the legend: people with more connections than this
@@ -21,7 +25,7 @@ const T={hr:{title:'Baza korespondencije u NSK',graph:'Graf',list:'Popis',charts
  search:'Traži osobu ili ustanovu',none:'Nema rezultata',contacts:'veza',sent:'poslano',received:'primljeno',letters:'pisama',info:'O ovom prikazu',drawer:'Smanji ili proširi',pages:'Stranice popisa',page:'Stranica',prev:'Prethodna',next:'Sljedeća',range:(a,b,n)=>`${a}–${b} od ${n}`,zoomin:'Povećaj',zoomout:'Umanji',canvas:'Graf dopisivanja. Isti podaci dostupni su u prikazu Popis.',
  overview:n=>`Sve osobe i ustanove s poznatim dopisnikom (${n}). Približite prikaz za više imena ili odaberite nekoga za sve njegove veze.`,over:(k,n)=>`Osobe i ustanove s više od ${k} ${k===1?"veze":"veza"} (${n}). Odaberite nekoga za njegove veze.`,lone:n=>`Bez poveznice u ovom prikazu (${n})`,alone:n=>` Bez poveznice: ${n}, jer njihovi dopisnici imaju premalo veza da bi bili prikazani; izdvojeni su u krugu sa strane.`,far:n=>` Iz daljine se vide samo veze s najmanje ${n} pisama, a ostale kad približite prikaz ili ${TOUCH?'odaberete nekoga':'pokazivačem prijeđete preko nekoga'}.`,
  focus:(n,c)=>`${n}: sve veze (${c}).`,part:(n,c,all)=>`${n}: ${c} od ${all} veza.`,off:x=>` Isključeno u legendi: ${x}.`,offUnsure:'nesigurne veze',allOn:'Uključi sve',hiddenType:n=>`${n} zapisa je skriveno jer su neke vrste isključene u legendi.`,
- back:'Natrag na pregled',
+ back:'Natrag na pregled',theme:'Svijetla tema',
  card:'Otvori karticu',cardTitle:'Otvara karticu na stranici knjižnice',sort:'Poredaj',byCount:'po broju pisama',byYear:'po godini',byName:'po imenu',more:n=>`Prikaži još ${n}`,entries:'Zapisi na karticama',other:'Nepoznati dopisnici i zbirni zapisi',spell:'Kako piše na karticama',
  unknown:'Nepoznati ili razni dopisnici',summaryLine:'Zbirni zapis',unread:'Nečitljivo',hiddenHere:n=>`${n} nesigurnih zapisa je skriveno.`,showThem:'Prikaži ih',noEntries:'Nema zapisa uz trenutačne filtre.',years:'Godine',nm:'Ime',kind:'Vrsta',namesake:'Više osoba u katalogu ima ovo ime.',
  undated:'bez datuma',noCount:'broj nečitljiv',sig:'sign.',bare:'samo prezime',bareNote:'Na kartici je samo prezime, bez imena. Nitko drugi u katalogu nema to prezime.',unsureNote:'nesigurno ime',both:'Ista prepiska može biti zapisana na karticama obiju osoba. Prikazane su obje, ali se u zbroju računa samo jednom.'},
@@ -30,7 +34,7 @@ en:{title:'Database of Correspondence at the NSK',graph:'Graph',list:'List',char
  search:'Find a person or institution',none:'No results',contacts:'connections',sent:'sent',received:'received',letters:'letters',info:'About this view',drawer:'Shrink or expand',pages:'Pages of the list',page:'Page',prev:'Previous',next:'Next',range:(a,b,n)=>`${a}–${b} of ${n}`,zoomin:'Zoom in',zoomout:'Zoom out',canvas:'Graph of the correspondence. The same data is available in the List view.',
  overview:n=>`All people and institutions with a known correspondent (${n}). Zoom in for more names, or choose one to see all their connections.`,over:(k,n)=>`People and institutions with more than ${k} ${k===1?"connection":"connections"} (${n}). Choose one to see their connections.`,lone:n=>`Without a link in this view (${n})`,alone:n=>` Without a link: ${n}, because their correspondents have too few connections to be shown; they are set apart in a circle.`,far:n=>` From afar, only connections of ${n} or more letters are drawn; the others appear when you zoom in or ${TOUCH?'choose someone':'point at someone'}.`,
  focus:(n,c)=>`${n}: all connections (${c}).`,part:(n,c,all)=>`${n}: ${c} of ${all} connections.`,off:x=>` Switched off in the legend: ${x}.`,offUnsure:'uncertain connections',allOn:'Switch all on',hiddenType:n=>`${n} records are hidden because some types are switched off in the legend.`,
- back:'Back to overview',
+ back:'Back to overview',theme:'Light theme',
  card:'Open card',cardTitle:'Opens the card on the library site',sort:'Sort',byCount:'by letters',byYear:'by year',byName:'by name',more:n=>`Show ${n} more`,entries:'Records on the cards',other:'Unknown correspondents and summary lines',spell:'As written on the cards',
  unknown:'Unknown or various correspondents',summaryLine:'Summary line',unread:'Unreadable',hiddenHere:n=>`${n} uncertain records are hidden.`,showThem:'Show them',noEntries:'No records with the current filters.',years:'Years',nm:'Name',kind:'Type',namesake:'More than one person in the catalogue has this name.',
  undated:'undated',noCount:'number unreadable',sig:'shelfmark',bare:'surname only',bareNote:'The card gives only the surname, without a given name. Nobody else in the catalogue has it.',unsureNote:'uncertain name',both:'The same correspondence can be recorded on the cards of both people. Both are shown, but the total counts them once.'}};
@@ -200,20 +204,20 @@ function draw(){const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d;c
  const calm=links.length>220,strong=STRONG[step(3)],thick=strong**.6,faint=a=>Math.min(1,a*strong);const light=arrive&&nodes.length>3000;   // gliding: only the circles, or it would stutter
  const few=!S.lines||onlyBig();let seen=light?[]:links.filter(few?l=>S.lines&&l.p.n>=big||hot&&(l.source===hot||l.target===hot):inView);
  if(!few&&seen.length>DENSE){const inside=n=>n.x>x0&&n.x<x1&&n.y>y0&&n.y<y1;seen=seen.filter(l=>inside(l.source)||inside(l.target));   // lines only passing through would cover the rest
-  ctx.globalAlpha=hot?.08:faint(.3);ctx.strokeStyle='#8d8d8d';ctx.lineWidth=1.1*thick/Math.sqrt(cam.k);
+  ctx.globalAlpha=hot?.08:faint(.3);ctx.strokeStyle=paint.line;ctx.lineWidth=1.1*thick/Math.sqrt(cam.k);
   for(let i=0;i<seen.length;i+=5){ctx.beginPath();for(const l of seen.slice(i,i+5)){ctx.moveTo(l.source.x,l.source.y);ctx.quadraticCurveTo(...curve(l),l.target.x,l.target.y)}ctx.stroke()}
   seen=seen.filter(l=>hot?l.source===hot||l.target===hot:hover===l)}
  for(const l of seen){const on=hot?l.source===hot||l.target===hot:hover===l,c=curve(l),len=Math.hypot(l.target.x-l.source.x,l.target.y-l.source.y)||1,wide=(.7+Math.log2(1+l.p.n)*.42)*thick;
-  ctx.globalAlpha=on?1:hot?.12:faint(calm&&!few?.4:.65);ctx.strokeStyle=ctx.fillStyle=on?'#efefef':'#8d8d8d';ctx.lineWidth=wide/Math.sqrt(cam.k);
+  ctx.globalAlpha=on?1:hot?.12:faint(calm&&!few?.4:.65);ctx.strokeStyle=ctx.fillStyle=on?paint.ink:paint.line;ctx.lineWidth=wide/Math.sqrt(cam.k);
   const head=5+wide*1.6,stop=Math.max(.5,1-(l.target.r+2)/len),tip=bez(l,c,stop),back=bez(l,c,Math.max(0,stop-head/len)),begin=bez(l,c,0);
   ctx.setLineDash(l.p.sure?[]:[5,5]);ctx.beginPath();ctx.moveTo(...begin);const m=[l.source.x+(c[0]-l.source.x)*stop,l.source.y+(c[1]-l.source.y)*stop];ctx.quadraticCurveTo(...m,...back);ctx.stroke();ctx.setLineDash([]);
   const an=Math.atan2(tip[1]-back[1],tip[0]-back[0]);ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(tip[0]-head*Math.cos(an-.42),tip[1]-head*Math.sin(an-.42));ctx.lineTo(tip[0]-head*Math.cos(an+.42),tip[1]-head*Math.sin(an+.42));ctx.fill()}
  // the group of those without a link: a faint disc, and what it is
- const g=group();let title=null;if(g){const q=g[2]+14/cam.k;ctx.globalAlpha=1;ctx.fillStyle='#ffffff0b';ctx.beginPath();ctx.arc(g[0],g[1],q,0,7);ctx.fill();if(g[0]+q>x0&&g[0]-q<x1)title=[g[0]*cam.k+cam.x,(g[1]-q)*cam.k+cam.y-8]}
+ const g=group();let title=null;if(g){const q=g[2]+14/cam.k;ctx.globalAlpha=1;ctx.fillStyle=paint.disc;ctx.beginPath();ctx.arc(g[0],g[1],q,0,7);ctx.fill();if(g[0]+q>x0&&g[0]-q<x1)title=[g[0]*cam.k+cam.x,(g[1]-q)*cam.k+cam.y-8]}
  const off=n=>hot&&!lit.has(n.i),dimmed=.25;
  const near=nodes.filter(n=>n.x+n.r*1.2>x0&&n.x-n.r*1.2<x1&&n.y+n.r*1.2>y0&&n.y-n.r*1.2<y1),crowd=near.length>DENSE;
  if(crowd)for(const dim of hot?[true,false]:[false])for(let ty=0;ty<4;ty++){ctx.globalAlpha=dim?dimmed:1;ctx.fillStyle=COL[ty];ctx.beginPath();for(const n of near)if(D.people[n.i][TYPE]===ty&&!!off(n)===dim)trace(n,n.r);ctx.fill()}
- else for(const n of near){ctx.globalAlpha=off(n)?dimmed:1;ctx.beginPath();trace(n,n.r);ctx.fillStyle=COL[D.people[n.i][TYPE]];ctx.fill();ctx.lineWidth=2/cam.k;ctx.strokeStyle=n.i===S.focus?'#fff':'#191919';ctx.stroke()}
+ else for(const n of near){ctx.globalAlpha=off(n)?dimmed:1;ctx.beginPath();trace(n,n.r);ctx.fillStyle=COL[D.people[n.i][TYPE]];ctx.fill();ctx.lineWidth=2/cam.k;ctx.strokeStyle=n.i===S.focus?paint.focus:paint.bg;ctx.stroke()}
  if(light){ctx.globalAlpha=1;return}
  // labels: most connected first, skipped when they would overlap
  ctx.setTransform(d,0,0,d,0,0);ctx.textAlign='center';ctx.lineJoin='round';const boxes=new Map(),[smallest,tries]=NAMES[step(2)];   // names by the squares of 120 pixels they reach into
@@ -221,7 +225,7 @@ function draw(){const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d;c
  const cells=b=>{const l=[];for(let u=Math.floor(b[0]/120);u<=b[2]/120;u++)for(let v=Math.floor(b[1]/120);v<=b[3]/120;v++)l.push(u*1000+v);return l},put=(b,n,small)=>{b.push(n,small);for(const q of cells(b))boxes.has(q)?boxes.get(q).push(b):boxes.set(q,[b])},
   free=(b,n,over)=>!cells(b).some(q=>boxes.get(q)?.some(o=>o[4]!==n&&!(o[5]&&over>=o[5])&&b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])),sides=S.mode==='overview';
  if(sides)for(const n of near){if(!S.least&&n.q<=12)continue;const x=n.x*cam.k+cam.x,y=n.y*cam.k+cam.y,R=n.r*cam.k*.9;if(R>1.5)put([x-R,y-R,x+R,y+R],n,n.q<=12?1:2)}   // with part of the people a name looks for a free side
- if(title){const s=t('lone')(num(rest.length));ctx.font='12px "Segoe UI",system-ui,sans-serif';const m=ctx.measureText(s).width/2,x=Math.max(m+4,Math.min(w-m-4,title[0]));ctx.globalAlpha=1;ctx.lineWidth=3.5;ctx.strokeStyle='#191919';ctx.strokeText(s,x,title[1]);ctx.fillStyle='#a8a8a8';ctx.fillText(s,x,title[1]);put([x-m,title[1]-12,x+m,title[1]+4],title)}
+ if(title){const s=t('lone')(num(rest.length));ctx.font='12px "Segoe UI",system-ui,sans-serif';const m=ctx.measureText(s).width/2,x=Math.max(m+4,Math.min(w-m-4,title[0]));ctx.globalAlpha=1;ctx.lineWidth=3.5;ctx.strokeStyle=paint.bg;ctx.strokeText(s,x,title[1]);ctx.fillStyle=paint.soft;ctx.fillText(s,x,title[1]);put([x-m,title[1]-12,x+m,title[1]+4],title)}
  for(const n of order){let x=n.x*cam.k+cam.x,y=(n.y+n.r)*cam.k+cam.y+14;if(x<-60||y<-20||x>w+60||y>h+30)continue;const main=n===hot||n.i===S.focus;if(!main&&(S.look[2]===1||(many||S.look[2]<3)&&!(hot&&lit.has(n.i))&&!(tried<60&&S.look[2]>2)&&n.q*cam.k*Math.sqrt(Math.max(1,spread()))<smallest))continue;if(!main&&++tried>tries)break;let fs=main?14:n.q>12?13:12;ctx.font=(main?'600 ':'')+fs+'px "Segoe UI",system-ui,sans-serif';
   let s=pretty(n.i);if(s.length>30)s=s.slice(0,29)+'…';if(D.people[n.i][BARE])s+=` (${t('bare')})`;let tw=ctx.measureText(s).width/2+3,fit=[0,0];
   // a name is left out only when other names take every place around its circle; it covers other circles only when it must, small ones first
@@ -229,7 +233,7 @@ function draw(){const d=devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d;c
     for(const over of sides?[0,1,2]:[0]){const q=all.find(d=>free(box(d),n,over));if(q)return q}};
    fit=look(fs);if(!fit&&sides&&S.look[2]>3){fs=10;ctx.font=ctx.font.replace(/\d+px/,'10px');tw=ctx.measureText(s).width/2+2;fit=look(9)}if(!fit)continue}
   x+=fit[0];y+=fit[1];put([x-tw,y-fs,x+tw,y+4],n);if(name)name.add(n);
-  ctx.globalAlpha=hot&&!lit.has(n.i)?.3:1;ctx.lineWidth=3.5;ctx.strokeStyle='#191919';ctx.strokeText(s,x,y);ctx.fillStyle='#efefef';ctx.fillText(s,x,y)}
+  ctx.globalAlpha=hot&&!lit.has(n.i)?.3:1;ctx.lineWidth=3.5;ctx.strokeStyle=paint.bg;ctx.strokeText(s,x,y);ctx.fillStyle=paint.ink;ctx.fillText(s,x,y)}
  ctx.globalAlpha=1}
 
 // ---------------------------------------------------------------- pointer
@@ -272,7 +276,7 @@ function panel(){const P=$('#panel');P.replaceChildren();
  P.append(el('div',{className:'top'},grip(),el('button',{className:'x',type:'button',title:t('back'),ariaLabel:t('back'),textContent:'×',onclick:home}),el('h2',{},listed(i),tag(i))),el('p',{className:'soft',textContent:[t('type'+p[TYPE]),p[DESC],years(mine[i].filter(x=>passes(D.entries[x])))].filter(Boolean).join(' · ')}));
  if(p[BARE])P.append(el('p',{className:'small soft',textContent:t('bareNote')}));
  if(p[NAMESAKE])P.append(el('p',{className:'small soft',textContent:t('namesake')}));
- P.append(el('div',{className:'tot'},...[[deg[i],'contacts'],[sent,'sent'],[got,'received']].map(([n,k])=>el('div',{className:'soft small'},el('b',{style:'color:#efefef',textContent:num(n)}),t(k)))));
+ P.append(el('div',{className:'tot'},...[[deg[i],'contacts'],[sent,'sent'],[got,'received']].map(([n,k])=>el('div',{className:'soft small'},el('b',{textContent:num(n)}),t(k)))));
  if(byType)P.append(el('p',{className:'small'},t('hiddenType')(num(byType))+' ',el('button',{style:'padding:2px 8px',textContent:t('showThem'),onclick:()=>switchOn(false)})));
  if(hidden)P.append(el('p',{className:'small'},t('hiddenHere')(num(hidden))+' ',el('button',{style:'padding:2px 8px',textContent:t('showThem'),onclick:()=>{$('#unsure').checked=S.unsure=true;refresh()}})));
  const o=e=>e[A]===i?e[B]:e[A],cmp={count:(a,b)=>(b[COUNT]||0)-(a[COUNT]||0),year:(a,b)=>(a[Y1]||9999)-(b[Y1]||9999),name:(a,b)=>D.people[o(a)][NAME].localeCompare(D.people[o(b)][NAME],'hr')}[S.sort];real.sort(cmp);
@@ -331,11 +335,12 @@ function view(v){S.view=v;title();if(WITH_CHARTS)$('#viz').hidden=v!=='charts';$
 const beside=()=>{if(S.view==='list')table();else if(S.view==='charts')charts()};
 function refresh(){refilter();layout();panel();beside()}
 const title=()=>{document.title=(S.view==='graph'?'':t(S.view)+' · ')+t('title')};
-function words(){document.documentElement.lang=S.lang;$('#b-about').href='about.html#l='+S.lang;title();for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);Q.placeholder=t('search');Q.setAttribute('aria-label',t('search'));canvas.setAttribute('aria-label',t('canvas'));canvas.setAttribute('role','img');$('#b-info').ariaLabel=t('info');$('#z-in').ariaLabel=t('zoomin');$('#z-out').ariaLabel=t('zoomout');for(const l of['hr','en']){$('#l-'+l).classList.toggle('on',S.lang===l);$('#l-'+l).setAttribute('aria-pressed',String(S.lang===l))}}
+function words(){document.documentElement.lang=S.lang;$('#b-about').href='about.html#l='+S.lang;title();for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);Q.placeholder=t('search');Q.setAttribute('aria-label',t('search'));canvas.setAttribute('aria-label',t('canvas'));canvas.setAttribute('role','img');$('#b-info').ariaLabel=t('info');$('#z-in').ariaLabel=t('zoomin');$('#z-out').ariaLabel=t('zoomout');const th=$('#theme');if(th)th.ariaLabel=th.title=t('theme');for(const l of['hr','en']){$('#l-'+l).classList.toggle('on',S.lang===l);$('#l-'+l).setAttribute('aria-pressed',String(S.lang===l))}}
 function language(l){S.lang=l;words();$('#caption').textContent='';choose();panel();beside();looks();write()}
 function read(){const h=new URLSearchParams(location.hash.slice(1));if(T[h.get('l')])S.lang=h.get('l');S.view={popis:'list',vizualizacije:WITH_CHARTS&&'charts'}[h.get('v')]||'graph';if(WITH_CHARTS&&CHART[h.get('g')]){S.chart=h.get('g');chartRead(h)}const i=byKey.get(h.get('p'));if(i!==undefined)choosePerson(i,true);else overview()}
 $('#home').onclick=()=>{view('graph');home()};$('#v-graph').onclick=()=>{view('graph');write()};$('#v-list').onclick=()=>{view('list');write()};if(WITH_CHARTS)$('#v-charts').onclick=()=>{view('charts');write()};
 $('#l-hr').onclick=()=>language('hr');$('#l-en').onclick=()=>language('en');
+addEventListener('themechange',()=>{paint=PAINT[document.documentElement.dataset.theme==='light'?'light':'dark'];draw()});   // the switch of theme.js
 for(const c of document.querySelectorAll('[data-type]'))c.onchange=()=>{S.types[+c.dataset.type]=+c.checked;refresh()};$('#least').oninput=e=>{S.least=STEPS[+e.target.value];hover=null;layout()};
 // pointing at the button (or reaching it with the keyboard) shows the text; only a tap on a touch screen opens and closes it
 const info=on=>{$('#caption').classList.toggle('open',on);$('#b-info').setAttribute('aria-expanded',String(on))};
